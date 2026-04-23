@@ -1,13 +1,2294 @@
-<!```html
 <!DOCTYPE html>
-<html>
-  <body>
-    <h1>⚽ Premier League scores of tghe day</h1>
-    Man United 1-2 Leeds<br />
-    Leeds 3-0 Wolves<br />
-    chelsea 0-1 Man United<br />
-    Everton 1-2 Liverpool<br />
-    Man City 2-1 Arsenal
-  </body>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CURA – AI Back Recovery</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c14;--bg2:#111320;--bg3:#181b2e;--bg4:#1e2238;
+  --card:#1a1d2e;--card2:#1f2340;
+  --accent:#7c6ef5;--accent2:#a78bfa;--accent3:#c4b5fd;
+  --teal:#2dd4bf;--teal2:#5eead4;
+  --coral:#f87171;--amber:#fbbf24;--green:#4ade80;
+  --text:#e8e6f0;--text2:#a09db8;--text3:#6b6884;
+  --border:#2a2d45;--border2:#353858;
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* NAV */
+nav{background:rgba(10,12,20,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100}
+.logo{font-family:var(--font-head);font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--teal2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{background:none;border:none;color:var(--text2);font-family:var(--font-body);font-size:13px;padding:6px 14px;border-radius:20px;cursor:pointer;transition:all .2s}
+.nav-tab:hover{color:var(--text);background:var(--bg3)}
+.nav-tab.active{color:var(--accent3);background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.3)}
+
+/* PAGES */
+.page{display:none;padding:2rem;max-width:1200px;margin:0 auto;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.hero{text-align:center;padding:3rem 1rem 2rem}
+.hero h1{font-family:var(--font-head);font-size:clamp(2rem,5vw,3.5rem);font-weight:800;line-height:1.1;margin-bottom:1rem;background:linear-gradient(135deg,#fff 0%,var(--accent3) 50%,var(--teal2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--text2);font-size:1.1rem;max-width:600px;margin:0 auto 2rem}
+.step-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:2rem}
+.step-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center}
+.step-num{width:36px;height:36px;border-radius:50%;background:rgba(124,110,245,.2);border:1px solid var(--accent);color:var(--accent3);font-family:var(--font-head);font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.step-card h3{font-family:var(--font-head);font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:.5rem}
+.step-card p{color:var(--text3);font-size:13px}
+
+/* SECTION TITLES */
+.section-title{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:.5rem}
+.section-sub{color:var(--text2);font-size:13px;margin-bottom:1.5rem}
+
+/* ANATOMY PAGE */
+.anatomy-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+@media(max-width:768px){.anatomy-layout{grid-template-columns:1fr}}
+.anatomy-svg-wrap{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;position:relative}
+.anatomy-info{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;min-height:500px}
+.region-btn{cursor:pointer;transition:opacity .2s}
+.region-btn:hover{opacity:.7}
+.region-label{font-size:11px;fill:var(--text2);font-family:var(--font-body)}
+.selected-region rect,.selected-region ellipse,.selected-region path{filter:brightness(1.4)}
+
+.injury-card{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:1rem;margin-bottom:.75rem}
+.injury-name{font-family:var(--font-head);font-size:.95rem;font-weight:600;color:var(--accent3);margin-bottom:.25rem}
+.injury-desc{color:var(--text2);font-size:13px;line-height:1.5}
+.severity-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;margin-top:.4rem}
+.sev-mild{background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.3)}
+.sev-mod{background:rgba(251,191,36,.15);color:var(--amber);border:1px solid rgba(251,191,36,.3)}
+.sev-sev{background:rgba(248,113,113,.15);color:var(--coral);border:1px solid rgba(248,113,113,.3)}
+
+.anatomy-hint{text-align:center;color:var(--text3);font-size:13px;padding:4rem 1rem}
+.anatomy-hint svg{margin-bottom:1rem;opacity:.3}
+
+/* CHARACTER PAGE */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+.char-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:1.25rem;text-align:center;cursor:pointer;transition:all .25s}
+.char-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.char-card.selected{border-color:var(--accent);background:rgba(124,110,245,.12)}
+.char-emoji{font-size:3rem;margin-bottom:.5rem;display:block}
+.char-name{font-family:var(--font-head);font-size:.9rem;font-weight:700;color:var(--text)}
+.char-tag{font-size:11px;color:var(--text3);margin-top:.25rem}
+.char-confirm{background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;color:#fff;font-family:var(--font-head);font-weight:700;font-size:1rem;padding:.75rem 2rem;border-radius:12px;cursor:pointer;transition:all .2s;display:block;margin:0 auto}
+.char-confirm:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,110,245,.4)}
+.char-confirm:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ROUTINE PAGE */
+.routine-layout{display:grid;grid-template-columns:320px 1fr;gap:2rem}
+@media(max-width:900px){.routine-layout{grid-template-columns:1fr}}
+.routine-sidebar{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;position:sticky;top:80px;max-height:calc(100vh - 100px);overflow-y:auto}
+.routine-sidebar h3{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--text)}
+.exercise-list-item{display:flex;align-items:center;gap:.75rem;padding:.65rem .75rem;border-radius:10px;cursor:pointer;transition:background .15s;margin-bottom:4px}
+.exercise-list-item:hover{background:var(--bg3)}
+.exercise-list-item.active{background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.3)}
+.ex-num{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);color:var(--text3);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ex-done .ex-num{background:rgba(74,222,128,.2);border-color:var(--green);color:var(--green)}
+.ex-info{flex:1}
+.ex-title{font-size:13px;font-weight:500;color:var(--text)}
+.ex-meta{font-size:11px;color:var(--text3)}
+
+.exercise-main{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;min-height:500px}
+.ex-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem}
+.ex-badge{background:rgba(124,110,245,.15);color:var(--accent3);border:1px solid rgba(124,110,245,.3);font-size:12px;padding:4px 10px;border-radius:20px;font-weight:500}
+
+.demo-stage{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:1rem;text-align:center;margin-bottom:1.5rem;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.demo-stage-inner{display:flex;align-items:flex-end;justify-content:center;gap:2rem;width:100%}
+.char-figure-wrap{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.char-badge{background:rgba(124,110,245,.18);border:1px solid rgba(124,110,245,.35);border-radius:20px;padding:3px 12px;font-size:11px;color:var(--accent3);font-weight:600}
+.char-figure svg{overflow:visible}
+/* Pose animations */
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes cat-cow{0%,100%{transform:rotate(0deg) translateY(0)}50%{transform:rotate(3deg) translateY(3px)}}
+@keyframes bridge{0%,100%{transform:translateY(0)}40%,60%{transform:translateY(-10px)}}
+@keyframes bird-dog{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-2deg) translateX(3px)}}
+@keyframes knee-chest{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) scaleX(.98)}}
+@keyframes side-bend{0%,100%{transform:rotate(0deg)}50%{transform:rotate(5deg)}}
+@keyframes standing-sway{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes dead-bug{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.pose-anim-breathe{animation:breathe 3s ease-in-out infinite}
+.pose-anim-cat-cow{animation:cat-cow 2s ease-in-out infinite}
+.pose-anim-bridge{animation:bridge 2s ease-in-out infinite}
+.pose-anim-bird-dog{animation:bird-dog 2s ease-in-out infinite}
+.pose-anim-knee-chest{animation:knee-chest 2.5s ease-in-out infinite}
+.pose-anim-side-bend{animation:side-bend 2s ease-in-out infinite}
+.pose-anim-standing{animation:standing-sway 3s ease-in-out infinite}
+.pose-anim-dead-bug{animation:dead-bug 2s ease-in-out infinite}
+.demo-steps-anim{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.step-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:background .3s}
+.step-dot.active{background:var(--accent)}
+
+.ex-instructions{display:grid;gap:.75rem;margin-bottom:1.5rem}
+.ex-step{display:flex;gap:.75rem;align-items:flex-start;background:var(--bg3);border-radius:10px;padding:.75rem}
+.ex-step-n{width:24px;height:24px;border-radius:50%;background:rgba(124,110,245,.2);color:var(--accent3);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.ex-step p{font-size:13px;color:var(--text2)}
+
+.timer-bar{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.timer-circle{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--accent) var(--progress,0%),var(--bg3) 0%);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:--progress .1s}
+.timer-inner{width:50px;height:50px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:700;font-size:1rem;color:var(--text)}
+.timer-info h4{font-family:var(--font-head);font-weight:600;font-size:.9rem;color:var(--text)}
+.timer-info p{font-size:13px;color:var(--text3)}
+.timer-btns{display:flex;gap:.5rem;margin-left:auto}
+.btn-icon{width:36px;height:36px;border-radius:8px;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .15s}
+.btn-icon:hover{background:var(--border);color:var(--text)}
+
+.nav-btns{display:flex;gap:.75rem;justify-content:flex-end}
+.btn-prev{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-family:var(--font-head);font-weight:600;font-size:.9rem;padding:.6rem 1.25rem;border-radius:10px;cursor:pointer;transition:all .15s}
+.btn-prev:hover{border-color:var(--border);color:var(--text)}
+.btn-next{background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;color:#fff;font-family:var(--font-head);font-weight:700;font-size:.9rem;padding:.6rem 1.25rem;border-radius:10px;cursor:pointer;transition:all .2s}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(124,110,245,.4)}
+
+/* FORM CHECK OVERLAY */
+.form-check-overlay{position:fixed;inset:0;background:#07080f;z-index:200;display:none;flex-direction:column;overflow:hidden}
+.form-check-overlay.active{display:flex}
+.fc-topbar{background:rgba(10,12,20,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.fc-topbar h3{font-family:var(--font-head);font-size:1rem;font-weight:700;color:var(--text)}
+.fc-topbar p{font-size:12px;color:var(--text3)}
+.fc-close{background:none;border:1px solid var(--border2);color:var(--text2);padding:5px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-family:var(--font-body);transition:all .15s}
+.fc-close:hover{border-color:var(--coral);color:var(--coral)}
+.fc-body{display:grid;grid-template-columns:1fr 400px;flex:1;overflow:hidden;gap:0}
+@media(max-width:860px){.fc-body{grid-template-columns:1fr;grid-template-rows:1fr auto}}
+.fc-camera-side{position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fc-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.fc-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fc-cam-off{color:var(--text3);text-align:center;padding:2rem;font-size:13px}
+.fc-cam-off svg{opacity:.3;margin-bottom:1rem}
+.fc-scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scanLine 2.5s ease-in-out infinite;pointer-events:none;opacity:.6}
+@keyframes scanLine{0%{top:10%;opacity:0}20%{opacity:.6}80%{opacity:.6}100%{top:90%;opacity:0}}
+.fc-status-badge{position:absolute;top:12px;left:12px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;font-family:var(--font-head);backdrop-filter:blur(8px);transition:all .4s}
+.fc-status-watching{background:rgba(45,212,191,.2);border:1px solid var(--teal);color:var(--teal2)}
+.fc-status-analysing{background:rgba(124,110,245,.2);border:1px solid var(--accent);color:var(--accent3)}
+.fc-status-good{background:rgba(74,222,128,.2);border:1px solid var(--green);color:var(--green)}
+.fc-status-fix{background:rgba(251,191,36,.2);border:1px solid var(--amber);color:var(--amber)}
+.fc-rep-counter{position:absolute;bottom:12px;left:12px;background:rgba(10,12,20,.75);border:1px solid var(--border);border-radius:12px;padding:.5rem .85rem;backdrop-filter:blur(8px)}
+.fc-rep-counter span{font-family:var(--font-head);font-size:1.4rem;font-weight:800;color:var(--text)}
+.fc-rep-counter p{font-size:10px;color:var(--text3);margin-top:-2px}
+.fc-snap-btn{position:absolute;bottom:12px;right:12px;background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;color:#fff;font-family:var(--font-head);font-weight:700;font-size:.85rem;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:.4rem;transition:all .2s}
+.fc-snap-btn:hover{transform:scale(1.04);box-shadow:0 4px 16px rgba(124,110,245,.5)}
+.fc-snap-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.fc-right{display:flex;flex-direction:column;background:var(--bg2);border-left:1px solid var(--border);overflow:hidden}
+.fc-demo-panel{background:var(--bg3);border-bottom:1px solid var(--border);padding:1rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;flex-shrink:0}
+.fc-demo-title{font-size:11px;color:var(--text3);text-align:center}
+.fc-feedback-scroll{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.fc-feedback-card{border-radius:12px;padding:.85rem 1rem;font-size:13px;line-height:1.55;animation:msgIn .3s ease}
+.fc-feedback-card.good{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--green)}
+.fc-feedback-card.fix{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:var(--amber)}
+.fc-feedback-card.info{background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.fc-feedback-card .fc-score{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:.3rem}
+.fc-score-bar-wrap{margin-top:.5rem}
+.fc-score-bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
+.fc-score-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.fc-bottom-bar{border-top:1px solid var(--border);padding:.85rem 1rem;display:flex;gap:.5rem;flex-shrink:0}
+.fc-analyse-btn{flex:1;background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;color:#fff;font-family:var(--font-head);font-weight:700;font-size:.9rem;padding:.65rem;border-radius:10px;cursor:pointer;transition:all .2s}
+.fc-analyse-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(124,110,245,.4)}
+.fc-analyse-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.fc-auto-toggle{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:12px;padding:.5rem .85rem;border-radius:10px;cursor:pointer;transition:all .15s;font-family:var(--font-body);white-space:nowrap}
+.fc-auto-toggle.on{background:rgba(45,212,191,.12);border-color:var(--teal);color:var(--teal2)}
+.fc-check-btn{background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.3);color:var(--accent3);font-family:var(--font-head);font-weight:700;font-size:.85rem;padding:.5rem 1rem;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:.4rem;transition:all .15s;margin-bottom:.75rem}
+.fc-check-btn:hover{background:rgba(124,110,245,.25)}
+
+/* CHATBOT */
+.chat-layout{display:grid;grid-template-columns:1fr 380px;gap:2rem;height:calc(100vh - 140px)}
+@media(max-width:900px){.chat-layout{grid-template-columns:1fr;height:auto}}
+.chat-context{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;overflow-y:auto}
+.chat-box{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;height:100%}
+@media(max-width:900px){.chat-box{height:600px}}
+.chat-header{background:var(--bg3);border-bottom:1px solid var(--border);padding:1rem 1.25rem;display:flex;align-items:center;gap:.75rem}
+.chat-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.chat-header h4{font-family:var(--font-head);font-weight:700;font-size:.95rem;color:var(--text)}
+.chat-header p{font-size:12px;color:var(--green)}
+.chat-messages{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem}
+.msg{display:flex;gap:.5rem;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.msg-bubble{max-width:85%;padding:.65rem 1rem;border-radius:14px;font-size:13px;line-height:1.5}
+.msg.ai .msg-bubble{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px 14px 14px 14px}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--accent),#5b52c7);color:#fff;border-radius:14px 4px 14px 14px}
+.msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;margin-top:2px}
+.ai-avatar{background:linear-gradient(135deg,var(--accent),var(--teal))}
+.user-avatar{background:var(--bg4);border:1px solid var(--border2)}
+.chat-input-wrap{border-top:1px solid var(--border);padding:.75rem;display:flex;gap:.5rem;align-items:flex-end}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:13px;padding:.6rem .85rem;resize:none;min-height:38px;max-height:120px;outline:none;transition:border .15s}
+.chat-input:focus{border-color:var(--accent)}
+.chat-send{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;border-radius:8px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .15s;flex-shrink:0}
+.chat-send:hover{transform:scale(1.05)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.typing-indicator{display:flex;gap:4px;align-items:center;padding:.4rem .6rem}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:typingDot 1.4s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,80%,100%{transform:scale(1);opacity:.5}40%{transform:scale(1.2);opacity:1}}
+
+.chip-wrap{display:flex;flex-wrap:wrap;gap:.5rem;padding:.75rem;border-top:1px solid var(--border)}
+.quick-chip{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:12px;padding:4px 10px;border-radius:20px;cursor:pointer;transition:all .15s;font-family:var(--font-body)}
+.quick-chip:hover{border-color:var(--accent);color:var(--accent3)}
+
+/* UTILITIES */
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;margin-bottom:.5rem}
+.pill-teal{background:rgba(45,212,191,.15);color:var(--teal2);border:1px solid rgba(45,212,191,.3)}
+.pill-purple{background:rgba(124,110,245,.15);color:var(--accent3);border:1px solid rgba(124,110,245,.3)}
+.divider{border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+.loading-pulse{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+select{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:.5rem .75rem;border-radius:8px;font-family:var(--font-body);font-size:13px;outline:none;cursor:pointer}
+select:focus{border-color:var(--accent)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">⚕ CURA</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goTo('home')">Home</button>
+    <button class="nav-tab" onclick="goTo('anatomy')">Anatomy</button>
+    <button class="nav-tab" onclick="goTo('character')">Character</button>
+    <button class="nav-tab" onclick="goTo('routine')">Routine</button>
+    <button class="nav-tab" onclick="goTo('chat')">AI Coach</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="pill pill-teal">AI-Powered Recovery</div>
+    <h1>Heal Your Back,<br>Your Way</h1>
+    <p>Personalised back pain recovery with AI diagnostics, guided exercises demonstrated by your favourite fictional characters, and a live AI coach.</p>
+    <div class="step-cards">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Map Your Pain</h3>
+        <p>Click on the anatomy diagram to identify exactly where it hurts and see possible injuries.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Choose Your Guide</h3>
+        <p>Pick a fictional character to demonstrate your exercises — from Iron Man to Yoda.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Follow Your Routine</h3>
+        <p>AI generates a personalised recovery routine with step-by-step guidance and timers.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h3>Coach on Demand</h3>
+        <p>Chat with your AI physiotherapy assistant any time during your workout session.</p>
+      </div>
+    </div>
+    <button class="char-confirm" style="margin-top:2rem" onclick="goTo('anatomy')">Get Started →</button>
+  </div>
+</div>
+
+<!-- ANATOMY PAGE -->
+<div class="page" id="page-anatomy">
+  <div class="section-title">Back Anatomy Map</div>
+  <div class="section-sub">A detailed anatomical view of your back — click any muscle, bone, or region to explore possible injuries and conditions.</div>
+  <div class="anatomy-layout">
+    <div class="anatomy-svg-wrap" style="padding:1rem 0.5rem">
+      <p style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:.75rem">👆 Tap any region · Posterior (back) view</p>
+      <svg viewBox="0 0 520 760" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#3a3d55" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <!-- Skin-tone gradient for the body -->
+          <linearGradient id="bodyfill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1e2035"/>
+            <stop offset="50%" stop-color="#252840"/>
+            <stop offset="100%" stop-color="#1e2035"/>
+          </linearGradient>
+          <!-- Spine gradient -->
+          <linearGradient id="spinegrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.9"/>
+            <stop offset="30%" stop-color="#fbbf24" stop-opacity="0.9"/>
+            <stop offset="65%" stop-color="#ef4444" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#7c6ef5" stop-opacity="0.9"/>
+          </linearGradient>
+        </defs>
+
+        <!-- ===== BODY SILHOUETTE ===== -->
+        <!-- Head -->
+        <ellipse cx="260" cy="38" rx="34" ry="36" fill="#252840" stroke="#2e3150" stroke-width="1.5"/>
+        <!-- Neck -->
+        <rect x="244" y="68" width="32" height="28" rx="6" fill="#252840" stroke="#2e3150" stroke-width="1"/>
+        <!-- Shoulders + torso -->
+        <path d="M178 96 C155 98 132 108 122 124 C112 140 112 162 116 182
+                 C120 202 130 216 136 232 L134 358 C132 376 131 394 133 410
+                 C135 426 139 438 141 458 L139 570 C139 584 148 594 158 598
+                 L178 604 L260 606 L342 604 L362 598 C372 594 381 584 381 570
+                 L379 458 C381 438 385 426 387 410 C389 394 388 376 386 358
+                 L384 232 C390 216 400 202 404 182 C408 162 408 140 398 124
+                 C388 108 365 98 342 96 Z"
+              fill="url(#bodyfill)" stroke="#2e3150" stroke-width="1.5"/>
+
+        <!-- Arm outlines (left) -->
+        <path d="M122 124 C105 130 94 148 90 170 C86 192 88 218 94 238 C100 258 110 270 118 282 L136 270 L136 232 C130 216 120 202 116 182 C112 162 112 140 122 124Z"
+              fill="#1e2035" stroke="#2e3150" stroke-width="1"/>
+        <!-- Arm outlines (right) -->
+        <path d="M398 124 C415 130 426 148 430 170 C434 192 432 218 426 238 C420 258 410 270 402 282 L384 270 L384 232 C390 216 400 202 404 182 C408 162 408 140 398 124Z"
+              fill="#1e2035" stroke="#2e3150" stroke-width="1"/>
+
+        <!-- ===== SPINE COLUMN (central, decorative) ===== -->
+        <!-- Vertebra shapes down the spine -->
+        <!-- C1-C7 cervical -->
+        <g opacity="0.7">
+          <rect x="252" y="92" width="16" height="6" rx="2" fill="#a78bfa"/>
+          <rect x="252" y="100" width="16" height="6" rx="2" fill="#a78bfa"/>
+          <rect x="252" y="108" width="16" height="6" rx="2" fill="#a78bfa"/>
+          <rect x="252" y="116" width="16" height="6" rx="2" fill="#a78bfa"/>
+          <rect x="252" y="124" width="16" height="6" rx="2" fill="#a78bfa" opacity="0.8"/>
+          <rect x="252" y="132" width="16" height="6" rx="2" fill="#a78bfa" opacity="0.7"/>
+          <rect x="252" y="140" width="16" height="6" rx="2" fill="#a78bfa" opacity="0.6"/>
+        </g>
+        <!-- T1-T12 thoracic -->
+        <g opacity="0.65">
+          <rect x="251" y="149" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="158" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="167" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="176" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="185" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="194" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="203" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="212" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="221" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="230" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="239" width="18" height="7" rx="2" fill="#fbbf24"/>
+          <rect x="251" y="248" width="18" height="7" rx="2" fill="#fbbf24"/>
+        </g>
+        <!-- L1-L5 lumbar — bigger vertebrae -->
+        <g opacity="0.7">
+          <rect x="249" y="258" width="22" height="9" rx="3" fill="#ef4444"/>
+          <rect x="249" y="269" width="22" height="9" rx="3" fill="#ef4444"/>
+          <rect x="249" y="280" width="22" height="9" rx="3" fill="#ef4444"/>
+          <rect x="249" y="291" width="22" height="9" rx="3" fill="#ef4444"/>
+          <rect x="249" y="302" width="22" height="9" rx="3" fill="#ef4444"/>
+        </g>
+        <!-- Sacrum (triangular fused bone) -->
+        <path d="M249 313 L271 313 L268 348 L260 354 L252 348 Z" fill="#7c6ef5" opacity="0.7"/>
+        <!-- Coccyx -->
+        <path d="M256 354 L264 354 L262 370 L260 374 L258 370 Z" fill="#7c6ef5" opacity="0.5"/>
+
+        <!-- ===== SCAPULAE (shoulder blades) ===== -->
+        <!-- Left scapula -->
+        <path d="M136 148 C128 154 122 165 122 178 C122 191 126 202 132 210 C138 218 146 222 154 220 C162 218 168 210 168 198 L168 162 C168 152 162 146 154 146 C148 144 142 144 136 148Z"
+              fill="#1e3a4a" stroke="#2dd4bf" stroke-width="1" opacity="0.6"/>
+        <!-- Right scapula -->
+        <path d="M384 148 C392 154 398 165 398 178 C398 191 394 202 388 210 C382 218 374 222 366 220 C358 218 352 210 352 198 L352 162 C352 152 358 146 366 146 C372 144 378 144 384 148Z"
+              fill="#1e3a4a" stroke="#2dd4bf" stroke-width="1" opacity="0.6"/>
+        <!-- Scapular spine ridge (left) -->
+        <path d="M136 160 C146 156 158 154 168 156" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0.5"/>
+        <!-- Scapular spine ridge (right) -->
+        <path d="M384 160 C374 156 362 154 352 156" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0.5"/>
+
+        <!-- ===== RIBS (decorative, both sides) ===== -->
+        <g opacity="0.18" fill="none" stroke="#5eead4" stroke-width="1">
+          <path d="M252 155 C232 155 214 160 204 170 C194 180 194 196 204 204"/>
+          <path d="M252 164 C228 164 208 170 196 182 C184 194 184 212 196 220"/>
+          <path d="M252 173 C226 173 204 180 190 194 C176 208 178 228 190 236"/>
+          <path d="M252 182 C226 182 202 190 188 206 C174 222 176 244 188 252"/>
+          <path d="M252 191 C228 191 206 200 192 218 C178 236 180 258 192 266"/>
+          <path d="M252 200 C230 200 210 210 196 228 C182 246 184 268 196 276"/>
+          <path d="M268 155 C288 155 306 160 316 170 C326 180 326 196 316 204"/>
+          <path d="M268 164 C292 164 312 170 324 182 C336 194 336 212 324 220"/>
+          <path d="M268 173 C294 173 316 180 330 194 C344 208 342 228 330 236"/>
+          <path d="M268 182 C294 182 318 190 332 206 C346 222 344 244 332 252"/>
+          <path d="M268 191 C292 191 314 200 328 218 C342 236 340 258 328 266"/>
+          <path d="M268 200 C290 200 310 210 324 228 C338 246 336 268 324 276"/>
+        </g>
+
+        <!-- ===== ILIAC CRESTS (hip bones) ===== -->
+        <path d="M134 358 C122 362 114 374 112 390 C110 406 116 422 126 432 C136 442 150 446 162 444 L162 358Z"
+              fill="#2a1f4a" stroke="#7c6ef5" stroke-width="1" opacity="0.5"/>
+        <path d="M386 358 C398 362 406 374 408 390 C410 406 404 422 394 432 C384 442 370 446 358 444 L358 358Z"
+              fill="#2a1f4a" stroke="#7c6ef5" stroke-width="1" opacity="0.5"/>
+
+        <!-- ===== PARASPINAL MUSCLES (erector spinae) ===== -->
+        <!-- Left column -->
+        <rect x="236" y="150" width="13" height="210" rx="6" fill="#1a3a2a" stroke="#4ade80" stroke-width="0.8" opacity="0.35"/>
+        <!-- Right column -->
+        <rect x="271" y="150" width="13" height="210" rx="6" fill="#1a3a2a" stroke="#4ade80" stroke-width="0.8" opacity="0.35"/>
+
+        <!-- ===== CLICKABLE REGIONS ===== -->
+
+        <!-- 1. CERVICAL SPINE -->
+        <g class="region-btn" id="region-cervical" onclick="selectRegion('cervical')" data-name="Cervical Spine (Neck) — C1 to C7">
+          <ellipse cx="260" cy="116" rx="30" ry="32" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="4 2"/>
+          <ellipse cx="260" cy="116" rx="30" ry="32" fill="transparent" style="cursor:pointer"/>
+        </g>
+
+        <!-- 2. TRAPEZIUS (upper) -->
+        <g class="region-btn" id="region-upper" onclick="selectRegion('upper')" data-name="Upper Trapezius & Levator Scapulae">
+          <path d="M178 96 C200 88 230 84 260 84 C290 84 320 88 342 96 C342 96 310 108 260 108 C210 108 178 96 178 96Z"
+                fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="4 2"/>
+        </g>
+
+        <!-- 3. THORACIC SPINE -->
+        <g class="region-btn" id="region-thoracic" onclick="selectRegion('thoracic')" data-name="Thoracic Spine (Mid-Back) — T1 to T12">
+          <rect x="240" y="148" width="40" height="120" rx="8" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 2"/>
+        </g>
+
+        <!-- 4. RHOMBOIDS + SCAPULA -->
+        <g class="region-btn" id="region-rhomboid" onclick="selectRegion('rhomboid')" data-name="Rhomboids, Scapula & Mid-Trapezius">
+          <!-- Left -->
+          <path d="M120 148 C126 146 136 145 156 145 L168 200 C150 208 134 212 122 206 C110 200 108 184 112 170 C114 162 116 154 120 148Z"
+                fill="rgba(248,113,113,0.18)" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <!-- Right -->
+          <path d="M400 148 C394 146 384 145 364 145 L352 200 C370 208 386 212 398 206 C410 200 412 184 408 170 C406 162 404 154 400 148Z"
+                fill="rgba(248,113,113,0.18)" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 2"/>
+        </g>
+
+        <!-- 5. LOWER TRAPEZIUS / MID BACK -->
+        <g class="region-btn" id="region-lower-trap" onclick="selectRegion('lower-trap')" data-name="Lower Trapezius & Serratus Posterior">
+          <!-- Left -->
+          <path d="M120 206 C122 212 126 222 130 232 L164 256 L168 200 C150 208 134 212 122 206Z"
+                fill="rgba(94,234,212,0.18)" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <!-- Right -->
+          <path d="M400 206 C398 212 394 222 390 232 L356 256 L352 200 C370 208 386 212 398 206Z"
+                fill="rgba(94,234,212,0.18)" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="4 2"/>
+        </g>
+
+        <!-- 6. LATISSIMUS DORSI -->
+        <g class="region-btn" id="region-lats" onclick="selectRegion('lats')" data-name="Latissimus Dorsi">
+          <!-- Left -->
+          <path d="M130 232 C116 240 106 256 104 274 C102 292 106 308 114 322 C122 336 132 344 142 348 L162 356 L164 256Z"
+                fill="rgba(74,222,128,0.18)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <!-- Right -->
+          <path d="M390 232 C404 240 414 256 416 274 C418 292 414 308 406 322 C398 336 388 344 378 348 L358 356 L356 256Z"
+                fill="rgba(74,222,128,0.18)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="4 2"/>
+        </g>
+
+        <!-- 7. LUMBAR SPINE -->
+        <g class="region-btn" id="region-lumbar" onclick="selectRegion('lumbar')" data-name="Lumbar Spine (Lower Back) — L1 to L5">
+          <rect x="238" y="256" width="44" height="60" rx="8" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="2" stroke-dasharray="0"/>
+        </g>
+
+        <!-- 8. ERECTOR SPINAE / PARASPINALS -->
+        <g class="region-btn" id="region-erector" onclick="selectRegion('erector')" data-name="Erector Spinae & Multifidus">
+          <!-- Left column -->
+          <rect x="224" y="150" width="16" height="212" rx="7" fill="rgba(74,222,128,0.13)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <!-- Right column -->
+          <rect x="280" y="150" width="16" height="212" rx="7" fill="rgba(74,222,128,0.13)" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="4 2"/>
+        </g>
+
+        <!-- 9. SACRAL / GLUTES -->
+        <g class="region-btn" id="region-sacral" onclick="selectRegion('sacral')" data-name="Sacrum, Gluteus Maximus & Gluteus Medius">
+          <path d="M162 355 L142 358 C126 362 112 372 108 390 C104 408 110 426 122 436 C134 446 150 450 164 448 L164 448 L175 450 L260 452 L345 450 L356 448 C370 450 386 446 398 436 C410 426 416 408 412 390 C408 372 394 362 378 358 L358 355 Z"
+                fill="rgba(124,110,245,0.2)" stroke="#7c6ef5" stroke-width="1.8" stroke-dasharray="4 2"/>
+        </g>
+
+        <!-- 10. SI JOINTS -->
+        <g class="region-btn" id="region-si" onclick="selectRegion('si')" data-name="Sacroiliac (SI) Joint">
+          <!-- Left -->
+          <ellipse cx="196" cy="380" rx="22" ry="30" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <!-- Right -->
+          <ellipse cx="324" cy="380" rx="22" ry="30" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="1.8" stroke-dasharray="3 2"/>
+        </g>
+
+        <!-- ===== ANATOMICAL LABELS WITH LEADER LINES ===== -->
+        <!-- RIGHT SIDE LABELS -->
+        <!-- C-spine -->
+        <line x1="290" y1="108" x2="350" y2="90" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="354" y="93" font-size="9.5" fill="#a78bfa" font-family="'DM Sans',sans-serif" font-weight="500">Cervical</text>
+        <text x="354" y="104" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">C1–C7</text>
+
+        <!-- Upper trap -->
+        <line x1="320" y1="96" x2="368" y2="76" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="372" y="79" font-size="9.5" fill="#2dd4bf" font-family="'DM Sans',sans-serif" font-weight="500">Upper Trap.</text>
+        <text x="372" y="90" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Levator Scapulae</text>
+
+        <!-- Thoracic -->
+        <line x1="280" y1="200" x2="372" y2="195" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="376" y="198" font-size="9.5" fill="#fbbf24" font-family="'DM Sans',sans-serif" font-weight="500">Thoracic</text>
+        <text x="376" y="209" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">T1–T12 · 12 vertebrae</text>
+
+        <!-- Scapula -->
+        <line x1="384" y1="180" x2="424" y2="168" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="428" y="171" font-size="9.5" fill="#5eead4" font-family="'DM Sans',sans-serif" font-weight="500">Scapula</text>
+        <text x="428" y="182" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Shoulder blade</text>
+
+        <!-- Rhomboid -->
+        <line x1="396" y1="172" x2="424" y2="148" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="428" y="151" font-size="9.5" fill="#f87171" font-family="'DM Sans',sans-serif" font-weight="500">Rhomboids</text>
+        <text x="428" y="162" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Major &amp; Minor</text>
+
+        <!-- Lats -->
+        <line x1="400" y1="290" x2="434" y2="278" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="438" y="281" font-size="9.5" fill="#4ade80" font-family="'DM Sans',sans-serif" font-weight="500">Lat. Dorsi</text>
+        <text x="438" y="292" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Broadest back muscle</text>
+
+        <!-- Erector Spinae -->
+        <line x1="296" y1="250" x2="378" y2="240" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="382" y="243" font-size="9.5" fill="#4ade80" font-family="'DM Sans',sans-serif" font-weight="500">Erector Spinae</text>
+        <text x="382" y="254" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Paraspinal muscles</text>
+
+        <!-- Lumbar -->
+        <line x1="282" y1="280" x2="372" y2="300" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="376" y="303" font-size="9.5" fill="#ef4444" font-family="'DM Sans',sans-serif" font-weight="500">Lumbar</text>
+        <text x="376" y="314" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">L1–L5 · High injury zone</text>
+
+        <!-- Iliac crest -->
+        <line x1="390" y1="370" x2="434" y2="348" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="438" y="351" font-size="9.5" fill="#7c6ef5" font-family="'DM Sans',sans-serif" font-weight="500">Iliac Crest</text>
+        <text x="438" y="362" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Hip bone ridge</text>
+
+        <!-- SI Joint -->
+        <line x1="346" y1="380" x2="420" y2="395" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="424" y="398" font-size="9.5" fill="#fb923c" font-family="'DM Sans',sans-serif" font-weight="500">SI Joint</text>
+        <text x="424" y="409" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Sacroiliac joint</text>
+
+        <!-- Sacrum -->
+        <line x1="268" y1="345" x2="352" y2="360" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="356" y="363" font-size="9.5" fill="#7c6ef5" font-family="'DM Sans',sans-serif" font-weight="500">Sacrum</text>
+        <text x="356" y="374" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Fused S1–S5</text>
+
+        <!-- Gluteus -->
+        <line x1="340" y1="420" x2="392" y2="435" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="396" y="438" font-size="9.5" fill="#a78bfa" font-family="'DM Sans',sans-serif" font-weight="500">Gluteus Max.</text>
+        <text x="396" y="449" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Largest gluteal muscle</text>
+
+        <!-- LEFT SIDE LABELS -->
+        <!-- Lower trap -->
+        <line x1="130" y1="224" x2="68" y2="216" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="10" y="215" font-size="9.5" fill="#5eead4" font-family="'DM Sans',sans-serif" font-weight="500">Lower Trap.</text>
+        <text x="10" y="226" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">T7–T12 attach.</text>
+
+        <!-- Multifidus -->
+        <line x1="224" y1="230" x2="128" y2="240" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="10" y="243" font-size="9.5" fill="#4ade80" font-family="'DM Sans',sans-serif" font-weight="500">Multifidus</text>
+        <text x="10" y="254" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Deep stabiliser</text>
+
+        <!-- Gluteus Medius (left) -->
+        <line x1="164" y1="400" x2="78" y2="395" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="10" y="398" font-size="9.5" fill="#a78bfa" font-family="'DM Sans',sans-serif" font-weight="500">Gluteus Med.</text>
+        <text x="10" y="409" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Hip abductor</text>
+
+        <!-- Coccyx label -->
+        <line x1="263" y1="374" x2="180" y2="420" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="100" y="424" font-size="9.5" fill="#6b6884" font-family="'DM Sans',sans-serif" font-weight="500">Coccyx</text>
+        <text x="100" y="435" font-size="8" fill="#4a4d60" font-family="'DM Sans',sans-serif">Tailbone</text>
+
+        <!-- Piriformis (deep, under glutes) -->
+        <line x1="230" y1="408" x2="148" y2="430" stroke="#2e3150" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <text x="10" y="434" font-size="9.5" fill="#fb923c" font-family="'DM Sans',sans-serif" font-weight="500">Piriformis</text>
+        <text x="10" y="445" font-size="8" fill="#6b6884" font-family="'DM Sans',sans-serif">Deep hip rotator</text>
+
+        <!-- VIEW LABEL -->
+        <text x="260" y="748" text-anchor="middle" font-size="9" fill="#3a3d55" font-family="'DM Sans',sans-serif">POSTERIOR VIEW — CURA Back Anatomy</text>
+
+      </svg>
+    </div>
+
+    <div class="anatomy-info" id="anatomy-info-panel">
+      <div class="anatomy-hint" id="anatomy-hint">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/></svg>
+        <p style="font-family:'Syne',sans-serif;font-weight:600;color:var(--text2);margin-bottom:.5rem">Click a region on the diagram</p>
+        <p>Select any highlighted area to see possible injuries, conditions, and recommended treatments for that specific part of the back.</p>
+      </div>
+      <div id="anatomy-detail" style="display:none">
+        <div id="region-name-display" style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:.25rem"></div>
+        <div id="region-ai-status" style="font-size:12px;color:var(--text3);margin-bottom:1rem"></div>
+        <div id="injuries-container"></div>
+        <hr class="divider">
+        <button class="char-confirm" style="font-size:.9rem;padding:.65rem 1.5rem" onclick="goTo('character')">Choose Exercise Character →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARACTER PAGE -->
+<div class="page" id="page-character">
+  <div class="section-title">Choose Your Coach</div>
+  <div class="section-sub">Pick a fictional character to guide and demonstrate your exercises.</div>
+  <div class="char-grid" id="char-grid">
+    <!-- Filled by JS -->
+  </div>
+  <button class="char-confirm" id="char-confirm-btn" disabled onclick="confirmCharacter()">Confirm Coach & Generate Routine →</button>
+</div>
+
+<!-- ROUTINE PAGE -->
+<div class="page" id="page-routine">
+  <div id="routine-loading" style="text-align:center;padding:4rem">
+    <div class="loading-pulse" style="width:16px;height:16px;margin:0 auto 1rem"></div>
+    <p style="color:var(--text2)">Generating your personalised routine…</p>
+  </div>
+  <div id="routine-content" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+      <div>
+        <div class="section-title" id="routine-title">Recovery Routine</div>
+        <div class="section-sub" id="routine-sub"></div>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <select id="difficulty-sel" onchange="changeDifficulty(this.value)">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+        <button class="btn-icon" style="width:auto;padding:0 12px;font-size:13px;color:var(--text2)" onclick="goTo('chat')">💬 Ask Coach</button>
+      </div>
+    </div>
+    <div class="routine-layout">
+      <div class="routine-sidebar">
+        <h3>Exercises</h3>
+        <div id="exercise-list"></div>
+      </div>
+      <div class="exercise-main" id="exercise-main-panel">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div class="page" id="page-chat">
+  <div class="section-title">AI Physiotherapy Coach</div>
+  <div class="section-sub">Ask anything about your exercises, form, pain levels, or recovery.</div>
+  <div class="chat-layout">
+    <div class="chat-context">
+      <div class="pill pill-purple">Your Session</div>
+      <div style="margin-top:1rem" id="chat-context-info">
+        <p style="color:var(--text3);font-size:13px">Complete your anatomy assessment and routine first to see session context here.</p>
+      </div>
+    </div>
+    <div class="chat-box">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div>
+          <h4>CURA AI Coach</h4>
+          <p>● Online</p>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg ai">
+          <div class="msg-avatar ai-avatar">🤖</div>
+          <div class="msg-bubble">Hi there! I'm your AI physiotherapy coach. I'm here to guide you through your back recovery exercises. Tell me how you're feeling today or ask me anything about your routine!</div>
+        </div>
+      </div>
+      <div class="chip-wrap" id="quick-chips">
+        <button class="quick-chip" onclick="quickAsk('I have sharp pain during this exercise, what should I do?')">Sharp pain?</button>
+        <button class="quick-chip" onclick="quickAsk('How do I know if my form is correct?')">Check form</button>
+        <button class="quick-chip" onclick="quickAsk('Can I skip this exercise today?')">Skip exercise?</button>
+        <button class="quick-chip" onclick="quickAsk('How often should I do this routine?')">Frequency?</button>
+      </div>
+      <div class="chat-input-wrap">
+        <textarea class="chat-input" id="chat-input" placeholder="Ask your coach…" rows="1" onkeydown="chatKeyDown(event)" oninput="autoResize(this)"></textarea>
+        <button class="chat-send" id="chat-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORM CHECK OVERLAY -->
+<div class="form-check-overlay" id="form-check-overlay">
+  <div class="fc-topbar">
+    <div>
+      <h3 id="fc-title">📷 Form Check</h3>
+      <p id="fc-subtitle">Position yourself so your full body is visible</p>
+    </div>
+    <button class="fc-close" onclick="closeFormCheck()">✕ Close</button>
+  </div>
+  <div class="fc-body">
+    <!-- LEFT: Camera -->
+    <div class="fc-camera-side">
+      <video id="fc-video" class="fc-video" autoplay playsinline muted></video>
+      <canvas id="fc-canvas" class="fc-canvas"></canvas>
+      <div class="fc-scan-line" id="fc-scan-line"></div>
+      <div class="fc-status-badge fc-status-watching" id="fc-status">👁 Watching…</div>
+      <div class="fc-rep-counter">
+        <span id="fc-rep-count">0</span>
+        <p>reps approved</p>
+      </div>
+      <button class="fc-snap-btn" id="fc-snap-btn" onclick="analyseFrame()" disabled>
+        <span>🔍</span> Analyse Form
+      </button>
+      <div id="fc-cam-off" class="fc-cam-off" style="display:none">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+        <p>Camera not available<br><span style="font-size:11px">Allow camera access and refresh</span></p>
+      </div>
+    </div>
+    <!-- RIGHT: Demo + Feedback -->
+    <div class="fc-right">
+      <div class="fc-demo-panel">
+        <div class="fc-demo-title" id="fc-demo-label">● DEMONSTRATING CORRECT FORM</div>
+        <div id="fc-char-demo"></div>
+      </div>
+      <div class="fc-feedback-scroll" id="fc-feedback-scroll">
+        <div class="fc-feedback-card info">
+          <strong style="color:var(--text)">How it works</strong><br>
+          Press <em>Analyse Form</em> to capture a frame and get instant AI feedback. Enable Auto to analyse every 8 seconds while you exercise. Approved reps are counted automatically.
+        </div>
+      </div>
+      <div class="fc-bottom-bar">
+        <button class="fc-auto-toggle" id="fc-auto-btn" onclick="toggleAutoAnalysis()">⏱ Auto: Off</button>
+        <button class="fc-analyse-btn" id="fc-analyse-btn" onclick="analyseFrame()" disabled>🔍 Analyse Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// STATE
+// =========================================================
+let selectedRegion = null;
+let selectedChar = null;
+let currentExercise = 0;
+let exercises = [];
+let timerInterval = null;
+let timerLeft = 0;
+let timerTotal = 30;
+let timerRunning = false;
+let chatHistory = [];
+
+// Form check state
+let fcStream = null;
+let fcAutoInterval = null;
+let fcAutoOn = false;
+let fcRepCount = 0;
+let fcCurrentExercise = null;
+let fcAnalysing = false;
+
+const CHAR_LIST = [
+  {id:'ironman',name:'Iron Man',emoji:'🦾',tag:'Marvel'},
+  {id:'yoda',name:'Yoda',emoji:'🧙',tag:'Star Wars'},
+  {id:'wonderwoman',name:'Wonder Woman',emoji:'👸',tag:'DC Comics'},
+  {id:'thor',name:'Thor',emoji:'⚡',tag:'Marvel'},
+  {id:'captainamerica',name:'Captain America',emoji:'🛡️',tag:'Marvel'},
+  {id:'gandalf',name:'Gandalf',emoji:'🧙‍♂️',tag:'LOTR'},
+  {id:'blackpanther',name:'Black Panther',emoji:'🐾',tag:'Marvel'},
+  {id:'hermione',name:'Hermione',emoji:'✨',tag:'Harry Potter'},
+  {id:'spiderman',name:'Spider-Man',emoji:'🕷️',tag:'Marvel'},
+  {id:'elsa',name:'Elsa',emoji:'❄️',tag:'Frozen'},
+  {id:'naruto',name:'Naruto',emoji:'🍥',tag:'Anime'},
+];
+
+const REGION_INJURIES = {
+  cervical: {
+    color:'#a78bfa',
+    injuries: [
+      {name:'Cervical Herniated Disc',desc:'Disc material presses on nerve roots, causing neck pain radiating to arms. Common in C5-C6 and C6-C7 levels.',severity:'mod'},
+      {name:'Cervical Spondylosis',desc:'Age-related wear of spinal discs causing stiffness, pain, and sometimes tingling in the neck and shoulders.',severity:'mild'},
+      {name:'Whiplash Injury',desc:'Rapid neck flexion/extension tears ligaments and muscles, causing acute neck pain, headaches, and restricted movement.',severity:'mod'},
+      {name:'Neck Muscle Strain',desc:'Overstretching of neck muscles from poor posture or sudden movement. Aching, stiffness, and reduced range of motion.',severity:'mild'},
+    ]
+  },
+  upper: {
+    color:'#2dd4bf',
+    injuries: [
+      {name:'Trapezius Muscle Strain',desc:'Overuse or tension causes micro-tears in the trapezius, resulting in aching pain across the upper back and base of skull.',severity:'mild'},
+      {name:'Thoracic Outlet Syndrome',desc:'Compression of nerves and blood vessels between collarbone and first rib, causing pain, numbness, and tingling.',severity:'mod'},
+      {name:'Upper Crossed Syndrome',desc:'Muscle imbalance pattern with tight pecs/upper traps and weak deep neck flexors/lower traps causing rounded shoulders.',severity:'mild'},
+    ]
+  },
+  thoracic: {
+    color:'#fbbf24',
+    injuries: [
+      {name:'Thoracic Vertebral Fracture',desc:'Compression fracture in mid-spine vertebrae, often from osteoporosis or trauma. Sharp pain worsens with movement.',severity:'sev'},
+      {name:'Scheuermann\'s Disease',desc:'Structural kyphosis from wedge-shaped vertebrae, causing a rounded upper back, stiffness, and aching pain.',severity:'mod'},
+      {name:'Costochondritis',desc:'Inflammation where ribs attach to breastbone, causing sharp chest and mid-back pain that worsens with breathing.',severity:'mild'},
+      {name:'Thoracic Disc Herniation',desc:'Rare but serious — disc material compresses thoracic spinal cord causing pain, weakness, and potential myelopathy.',severity:'sev'},
+    ]
+  },
+  rhomboid: {
+    color:'#f87171',
+    injuries: [
+      {name:'Rhomboid Muscle Strain',desc:'Tearing of rhomboid major or minor fibres from poor posture, rowing, or sudden movements. Pain between shoulder blades.',severity:'mild'},
+      {name:'Scapular Winging',desc:'Weak serratus anterior causes scapula to stick out. Causes upper back pain and impaired shoulder function.',severity:'mod'},
+      {name:'Trigger Points',desc:'Knots in rhomboid muscles causing referred pain across the upper and mid-back. Common in desk workers.',severity:'mild'},
+    ]
+  },
+  lumbar: {
+    color:'#ef4444',
+    injuries: [
+      {name:'Lumbar Disc Herniation',desc:'Most common back injury — disc nucleus ruptures and compresses sciatic nerve causing lower back pain, leg pain (sciatica), numbness.',severity:'sev'},
+      {name:'Lumbar Muscle Strain',desc:'Overstretching or micro-tearing of paraspinal muscles. Sudden onset of pain, stiffness, and muscle spasm.',severity:'mild'},
+      {name:'Spinal Stenosis',desc:'Narrowing of the spinal canal compresses nerves, causing lower back pain and leg pain (neurogenic claudication) when walking.',severity:'mod'},
+      {name:'Spondylolisthesis',desc:'One vertebra slips forward onto the one below it. Causes lower back pain, stiffness, and sometimes sciatica.',severity:'mod'},
+      {name:'Facet Joint Syndrome',desc:'Arthritic degeneration of facet joints causing localised lower back pain, stiffness, and pain with extension.',severity:'mod'},
+    ]
+  },
+  lats: {
+    color:'#4ade80',
+    injuries: [
+      {name:'Latissimus Dorsi Tear',desc:'Partial or complete tearing from overhead activities. Sharp pain in the armpit/mid-back area with arm movement.',severity:'mod'},
+      {name:'Lat Strain',desc:'Overuse causes micro-tears in the lat fibres, resulting in diffuse mid-back pain worsened by reaching or pulling.',severity:'mild'},
+    ]
+  },
+  sacral: {
+    color:'#7c6ef5',
+    injuries: [
+      {name:'Sacral Stress Fracture',desc:'Hairline crack in the sacrum from overuse or osteoporosis. Deep aching pain in the buttocks and lower back.',severity:'sev'},
+      {name:'Gluteal Muscle Tear',desc:'Partial or full thickness tear of gluteus maximus/medius. Pain, weakness, and limping after sudden overload.',severity:'mod'},
+      {name:'Piriformis Syndrome',desc:'Piriformis muscle irritates the sciatic nerve, causing deep buttock pain that radiates down the leg, mimicking true sciatica.',severity:'mod'},
+      {name:'Coccydynia',desc:'Tailbone pain from a fall or prolonged sitting. Localised pain at the base of the spine that worsens when sitting.',severity:'mild'},
+    ]
+  },
+  si: {
+    color:'#fb923c',
+    injuries: [
+      {name:'Sacroiliac Joint Dysfunction',desc:'Hypermobility or hypomobility of the SI joint causes lower back and buttock pain, often one-sided. Common in pregnancy.',severity:'mod'},
+      {name:'SI Joint Ligament Sprain',desc:'Stretching or tearing of SI ligaments from a fall or sudden twist. Acute pain at the base of the spine.',severity:'mild'},
+      {name:'Ankylosing Spondylitis',desc:'Inflammatory arthritis primarily affecting the SI joints and spine, causing progressive stiffness and fusion of vertebrae.',severity:'sev'},
+    ]
+  },
+  'lower-trap': {
+    color:'#5eead4',
+    injuries: [
+      {name:'Lower Trapezius Weakness',desc:'Inhibition or atrophy of the lower trap leads to poor scapular control, winging, and chronic upper/mid-back pain and impingement.',severity:'mild'},
+      {name:'Serratus Posterior Inferior Strain',desc:'This deep respiratory muscle can be strained from heavy lifting or prolonged coughing, causing deep mid-back ache at the lower rib attachment.',severity:'mild'},
+      {name:'Mid-Back Postural Syndrome',desc:'Sustained forward-flexed posture over-lengthens lower trapezius, causing fatigue, diffuse mid-back burning, and progressive kyphosis.',severity:'mild'},
+    ]
+  },
+  erector: {
+    color:'#4ade80',
+    injuries: [
+      {name:'Erector Spinae Muscle Strain',desc:'Acute overstretching or eccentric overload of the iliocostalis, longissimus, or spinalis muscles. Sudden mid-lower back pain, spasm, and stiffness.',severity:'mild'},
+      {name:'Multifidus Atrophy',desc:'After a disc injury the multifidus rapidly atrophies, removing essential spinal segment stability and predisposing the person to recurrent back pain.',severity:'mod'},
+      {name:'Lumbar Paraspinal Compartment Syndrome',desc:'Rare but serious — increased pressure within the paraspinal muscle fascia after exertion causes severe pain and potential nerve damage.',severity:'sev'},
+      {name:'Chronic Paraspinal Tension',desc:'Persistent hypertonicity from stress, poor posture, or guarding creates trigger points, restricted movement, and burning back pain.',severity:'mild'},
+    ]
+  },
+};
+
+const EXERCISE_TEMPLATES = {
+  cervical:     ['Chin Tucks','Neck Side Stretch','Scapular Retraction','Thoracic Extension','Cat-Cow Stretch'],
+  upper:        ['Cat-Cow Stretch','Thoracic Extension','Scapular Retraction','Open Book Rotations','Hip Flexor Stretch'],
+  thoracic:     ['Thoracic Extension','Open Book Rotations','Cat-Cow Stretch','Scapular Retraction','Bird Dog'],
+  rhomboid:     ['Scapular Retraction','Cat-Cow Stretch','Open Book Rotations','Thoracic Extension','Bridge Exercise'],
+  lumbar:       ['Pelvic Tilt','Knee-to-Chest Stretch','Bird Dog','Dead Bug','Bridge Exercise',"Child's Pose"],
+  lats:         ['Cat-Cow Stretch',"Child's Pose",'Open Book Rotations','Hip Flexor Stretch','Neck Side Stretch'],
+  sacral:       ['Piriformis Stretch','Hip Flexor Stretch','Glute Bridge','Knee-to-Chest Stretch','Pelvic Tilt'],
+  erector:      ['Bird Dog','Dead Bug','Cat-Cow Stretch','Pelvic Tilt','Bridge Exercise'],
+  'lower-trap': ['Scapular Retraction','Thoracic Extension','Cat-Cow Stretch','Open Book Rotations','Bird Dog'],
+  si:           ['Pelvic Tilt','Glute Bridge','Piriformis Stretch','Knee-to-Chest Stretch','Hip Flexor Stretch'],
+  default:      ['Cat-Cow Stretch',"Child's Pose",'Pelvic Tilt','Bridge Exercise','Bird Dog','Knee-to-Chest Stretch','Dead Bug'],
+};
+
+const EXERCISE_DETAILS = {
+  'Cat-Cow Stretch': {sets:'3 sets',reps:'10 reps',time:45,steps:['Start on hands and knees in tabletop position — wrists under shoulders, knees under hips.','Inhale: drop belly toward floor, lift chest and tailbone (Cow). Hold 2s.','Exhale: round spine toward ceiling, tuck chin and pelvis (Cat). Hold 2s.','Flow smoothly between positions. Never force range — let breath guide.']},
+  'Pelvic Tilt': {sets:'3 sets',reps:'15 reps',time:40,steps:['Lie on back with knees bent, feet flat on floor, arms by sides.','Gently flatten lower back against floor by tightening abdominals — as if pulling belly button to spine.','Hold the tilt for 5 seconds, breathing normally throughout.','Release slowly and repeat. Do not hold your breath.']},
+  'Bird Dog': {sets:'3 sets',reps:'8 per side',time:50,steps:['Kneel on all fours. Maintain a neutral spine — no arching or rounding.','Slowly extend right arm forward and left leg back simultaneously.','Hold for 3–5 seconds, keeping hips level and core engaged.','Return to start, then switch sides. Imagine balancing a glass of water on your back.']},
+  'Bridge Exercise': {sets:'3 sets',reps:'12 reps',time:45,steps:['Lie on your back, knees bent, feet flat, hip-width apart.','Push through heels and squeeze glutes to lift hips until body forms a straight line from knees to shoulders.','Hold at the top for 2 seconds, then lower slowly. Do not let hips sag.','Progress by holding longer (5–10s) or trying single-leg variations.']},
+  'Knee-to-Chest Stretch': {sets:'2 sets',reps:'30s each',time:60,steps:['Lie on your back with both legs extended.','Bring one knee toward chest. Clasp hands around the shin (not the knee joint).','Gently pull leg closer until you feel a comfortable stretch in the lower back and glute. Hold 30s.','Release slowly and switch sides. Breathe deeply throughout.']},
+  'Dead Bug': {sets:'3 sets',reps:'8 per side',time:50,steps:['Lie on back, arms pointing straight up toward ceiling, hips and knees bent at 90°.','Slowly lower opposite arm and leg toward the floor while keeping lower back pressed into the ground.','Stop before your back arches. Return and alternate. Exhale on the way down.','Keep core braced the entire time — this is the key to safe spinal control.']},
+  'Child\'s Pose': {sets:'1 set',reps:'60s hold',time:70,steps:['Kneel on floor, big toes touching, knees hip-width apart.','Sit back toward heels (as far as comfortable) and extend arms forward on the floor.','Rest forehead on the floor or a pillow. Breathe deeply, letting belly drop between thighs.','Hold 60 seconds. Great for decompressing lumbar spine and relieving tension.']},
+  'Chin Tucks': {sets:'3 sets',reps:'10 reps',time:30,steps:['Sit or stand tall with relaxed shoulders.','Gently draw chin straight back (not down) — as if making a "double chin".','You should feel a stretch at the base of the skull. Hold 3 seconds.','Do not tilt head up or down. Return to neutral and repeat.']},
+  'Neck Side Stretch': {sets:'2 sets',reps:'30s each side',time:60,steps:['Sit tall with shoulders relaxed.','Gently tilt right ear toward right shoulder without lifting left shoulder.','Place right hand lightly on top of head for a gentle added stretch.','Hold 30 seconds, breathing deeply. Switch sides.']},
+  'Piriformis Stretch': {sets:'2 sets',reps:'30s each side',time:65,steps:['Lie on back, knees bent, feet flat.','Cross right ankle over left knee (figure-four position).','Either hold static, or gently push right knee away to deepen glute stretch.','For deeper stretch: reach through and pull left thigh toward chest. Hold 30s. Switch sides.']},
+  'Glute Bridge': {sets:'3 sets',reps:'12 reps',time:45,steps:['Same as Bridge Exercise but with focus on glute activation.','Feet hip-width, press through heels, squeeze glutes hard at the top.','At the top, hold and squeeze for 3 seconds — ensure glutes, not lower back, are doing the work.','Lower slowly over 3 counts. Repeat.']},
+  'Scapular Retraction': {sets:'3 sets',reps:'15 reps',time:35,steps:['Sit or stand with arms at your sides.','Squeeze shoulder blades together and slightly downward — as if trying to hold a pencil between them.','Hold for 5 seconds. Release fully before repeating.','Do not shrug shoulders up toward ears.']},
+  'Thoracic Extension': {sets:'3 sets',reps:'10 reps',time:40,steps:['Sit in a chair with a firm back or use a foam roller under mid-back.','Place hands behind head for support (do not pull on neck).','Gently arch back over the support, extending through mid-spine.','Hold 3 seconds. The movement should come from the mid-back, not the lower back.']},
+  'Hip Flexor Stretch': {sets:'2 sets',reps:'45s each side',time:55,steps:['Begin in a half-kneeling position (one knee on the floor).','Shift hips slightly forward until you feel a stretch at the front of the hip on the kneeling side.','Tuck your pelvis (posterior pelvic tilt) to increase the stretch and protect the lower back.','Hold 45 seconds. Keep the body upright. Switch sides.']},
+  'Open Book Rotations': {sets:'3 sets',reps:'10 per side',time:50,steps:['Lie on side with knees stacked at 90° (hip height). Arms straight out in front.','Keeping hips still, rotate top arm in a wide arc toward the floor behind you.','Follow your hand with your eyes. Let your mid-back (not lower back) rotate.','Hold at end range for 2 seconds, return, and repeat. Switch sides.']},
+};
+
+// =========================================================
+// NAVIGATION
+// =========================================================
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const pageIdx = {home:0,anatomy:1,character:2,routine:3,chat:4};
+  if (pageIdx[page] !== undefined) tabs[pageIdx[page]].classList.add('active');
+  if (page === 'routine') buildRoutineIfNeeded();
+  if (page === 'chat') buildChatContext();
+}
+
+// =========================================================
+// ANATOMY
+// =========================================================
+function selectRegion(regionId) {
+  selectedRegion = regionId;
+  document.querySelectorAll('.region-btn').forEach(g => g.style.opacity = '0.5');
+  const el = document.getElementById('region-' + regionId);
+  if (el) el.style.opacity = '1';
+  showRegionInfo(regionId);
+}
+
+async function showRegionInfo(regionId) {
+  const el = document.getElementById('region-' + regionId);
+  const regionName = el ? el.getAttribute('data-name') : regionId;
+  document.getElementById('anatomy-hint').style.display = 'none';
+  document.getElementById('anatomy-detail').style.display = 'block';
+  document.getElementById('region-name-display').textContent = regionName;
+  document.getElementById('region-ai-status').textContent = 'Analysing possible conditions…';
+  document.getElementById('injuries-container').innerHTML = '<div style="color:var(--text3);font-size:13px">Loading…</div>';
+
+  setTimeout(() => {
+    const data = REGION_INJURIES[regionId] || REGION_INJURIES.lumbar;
+    let html = '';
+    data.injuries.forEach(inj => {
+      html += `<div class="injury-card">
+        <div class="injury-name">${inj.name}</div>
+        <div class="injury-desc">${inj.desc}</div>
+        <span class="severity-badge sev-${inj.severity}">${inj.severity === 'mild' ? '🟡 Mild' : inj.severity === 'mod' ? '🟠 Moderate' : '🔴 Severe'}</span>
+      </div>`;
+    });
+    document.getElementById('injuries-container').innerHTML = html;
+    document.getElementById('region-ai-status').textContent = `${data.injuries.length} possible conditions found`;
+  }, 400);
+}
+
+// =========================================================
+// CHARACTER
+// =========================================================
+function buildCharGrid() {
+  const grid = document.getElementById('char-grid');
+  grid.innerHTML = CHAR_LIST.map(c => `
+    <div class="char-card" id="char-${c.id}" onclick="selectChar('${c.id}')">
+      <span class="char-emoji">${c.emoji}</span>
+      <div class="char-name">${c.name}</div>
+      <div class="char-tag">${c.tag}</div>
+    </div>
+  `).join('');
+}
+
+function selectChar(id) {
+  selectedChar = CHAR_LIST.find(c => c.id === id);
+  document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('char-' + id).classList.add('selected');
+  document.getElementById('char-confirm-btn').disabled = false;
+}
+
+function confirmCharacter() {
+  if (!selectedChar) return;
+  exercises = [];
+  routineGenerated = false;
+  goTo('routine');
+}
+
+// =========================================================
+// ROUTINE
+// =========================================================
+let routineGenerated = false;
+
+async function buildRoutineIfNeeded() {
+  if (routineGenerated) return;
+  routineGenerated = true;
+
+  document.getElementById('routine-loading').style.display = 'block';
+  document.getElementById('routine-content').style.display = 'none';
+
+  try {
+    const region = selectedRegion || 'lumbar';
+    const char = selectedChar || CHAR_LIST[0];
+    const exNames = EXERCISE_TEMPLATES[region] || EXERCISE_TEMPLATES.default;
+
+    exercises = exNames.map((name) => {
+      const detail = EXERCISE_DETAILS[name] || {
+        sets: '3 sets', reps: '10 reps', time: 40,
+        steps: [
+          'Get into the starting position as demonstrated by your coach.',
+          'Perform the movement slowly and with control.',
+          'Focus on breathing — exhale on effort, inhale on return.',
+          'Stop if you feel sharp or shooting pain.',
+        ]
+      };
+      return { name, ...detail, done: false };
+    });
+
+    await new Promise(r => setTimeout(r, 800));
+
+    const rName = document.getElementById('region-' + region)?.getAttribute('data-name') || 'Back Pain';
+    document.getElementById('routine-title').textContent = `${char.name}'s Recovery Routine`;
+    document.getElementById('routine-sub').textContent = `${exercises.length} exercises · ${rName} · ${char.emoji} Coached by ${char.name}`;
+
+    buildExerciseList();
+    showExercise(0);
+
+    document.getElementById('routine-loading').style.display = 'none';
+    document.getElementById('routine-content').style.display = 'block';
+  } catch (err) {
+    console.error('Routine build error:', err);
+    document.getElementById('routine-loading').innerHTML = `
+      <div style="color:var(--coral);font-size:13px;text-align:center">
+        <p style="margin-bottom:.75rem">⚠ Something went wrong loading the routine.</p>
+        <button onclick="routineGenerated=false;buildRoutineIfNeeded()" class="btn-next" style="font-size:.85rem;padding:.5rem 1.25rem">Retry</button>
+      </div>`;
+  }
+}
+
+function buildExerciseList() {
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = exercises.map((ex, i) => `
+    <div class="exercise-list-item ${i === currentExercise ? 'active' : ''} ${ex.done ? 'ex-done' : ''}" id="exitem-${i}" onclick="showExercise(${i})">
+      <div class="ex-num">${ex.done ? '✓' : i + 1}</div>
+      <div class="ex-info">
+        <div class="ex-title">${ex.name}</div>
+        <div class="ex-meta">${ex.sets} · ${ex.reps}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showExercise(idx) {
+  // Stop any active inline camera stream from previous exercise
+  if (inlineStreams && inlineStreams[currentExercise]) {
+    inlineStreams[currentExercise].getTracks().forEach(t => t.stop());
+    delete inlineStreams[currentExercise];
+  }
+  currentExercise = idx;
+  const ex = exercises[idx];
+  if (!ex) return;
+  const char = selectedChar || CHAR_LIST[0];
+
+  stopTimer();
+  buildExerciseList();
+
+  const panel = document.getElementById('exercise-main-panel');
+
+  let figureSvg = '';
+  try { figureSvg = buildCharFigure(char, ex.name); }
+  catch(e) { console.error('Figure error:', e); figureSvg = `<div style="font-size:4rem;text-align:center">${char.emoji}</div>`; }
+  panel.innerHTML = `
+    <div class="ex-header">
+      <div>
+        <span class="ex-badge">Exercise ${idx + 1} of ${exercises.length}</span>
+        <h2 style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-top:.5rem">${ex.name}</h2>
+        <p style="color:var(--text3);font-size:13px">${ex.sets} · ${ex.reps}</p>
+      </div>
+    </div>
+
+    <div class="demo-stage" style="padding:.75rem">
+      <!-- Split: character demo left, camera preview right -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;width:100%;align-items:stretch">
+
+        <!-- LEFT: Character demo -->
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,20,.4);border:1px solid var(--border);border-radius:12px;padding:.75rem;gap:.4rem;min-height:260px">
+          <div style="font-size:9px;letter-spacing:.1em;color:var(--teal2);font-weight:600;text-transform:uppercase;margin-bottom:.25rem">● Correct Form</div>
+          ${figureSvg}
+          <div class="char-badge" style="margin-top:.4rem">${char.emoji} ${char.name}</div>
+        </div>
+
+        <!-- RIGHT: Inline camera preview -->
+        <div style="position:relative;background:#000;border-radius:12px;overflow:hidden;min-height:260px;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center" id="inline-cam-wrap-${idx}">
+          <video id="inline-video-${idx}" style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;border-radius:12px" autoplay playsinline muted></video>
+
+          <!-- Camera off state -->
+          <div id="inline-cam-off-${idx}" style="display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.25rem;text-align:center">
+            <div style="width:48px;height:48px;border-radius:50%;background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.3);display:flex;align-items:center;justify-content:center;font-size:1.4rem">📷</div>
+            <div style="font-size:12px;color:var(--text2);font-weight:500">Your Camera</div>
+            <div style="font-size:11px;color:var(--text3)">Compare your form live</div>
+            <button onclick="startInlineCamera(${idx})" style="background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.3);color:var(--accent3);font-size:12px;font-weight:600;padding:5px 14px;border-radius:8px;cursor:pointer;font-family:var(--font-body);transition:all .15s" onmouseover="this.style.background='rgba(124,110,245,.28)'" onmouseout="this.style.background='rgba(124,110,245,.15)'">Enable Camera</button>
+          </div>
+
+          <!-- Live score badge -->
+          <div id="inline-score-${idx}" style="display:none;position:absolute;top:8px;left:8px;background:rgba(10,12,20,.8);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--text);backdrop-filter:blur(6px)"></div>
+
+          <!-- Expand to fullscreen btn -->
+          <button id="inline-expand-${idx}" onclick="openFormCheck(${idx})" style="display:none;position:absolute;top:8px;right:8px;background:rgba(10,12,20,.75);border:1px solid var(--border2);color:var(--text2);font-size:11px;padding:4px 10px;border-radius:8px;cursor:pointer;backdrop-filter:blur(6px);font-family:var(--font-body);transition:all .15s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text2)'">⤢ Full Screen</button>
+
+          <!-- Analyse inline btn -->
+          <button id="inline-analyse-${idx}" onclick="analyseInline(${idx})" style="display:none;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;color:#fff;font-size:12px;font-weight:700;padding:6px 18px;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:var(--font-head)">🔍 Check My Form</button>
+        </div>
+      </div>
+
+      <!-- Inline feedback bar (shown after analysis) -->
+      <div id="inline-feedback-${idx}" style="display:none;width:100%;margin-top:.6rem;padding:.7rem .9rem;border-radius:10px;font-size:12px;line-height:1.5"></div>
+
+      <!-- Step progress dots -->
+      <div class="demo-steps-anim" style="margin-top:.6rem;position:relative;transform:none;left:auto">
+        ${ex.steps.map((_,i)=>`<div class="step-dot ${i===0?'active':''}"></div>`).join('')}
+      </div>
+
+      <!-- Full-screen CTA -->
+      <button class="fc-check-btn" onclick="openFormCheck(${idx})" style="margin-top:.75rem">
+        ⤢ Open Full-Screen Form Check with AI Correction
+      </button>
+    </div>
+
+    <div class="timer-bar">
+      <div class="timer-circle" style="--progress:0%" id="timer-circle">
+        <div class="timer-inner" id="timer-display">${ex.time}s</div>
+      </div>
+      <div class="timer-info">
+        <h4>Exercise Timer</h4>
+        <p id="timer-label">Press ▶ to start</p>
+      </div>
+      <div class="timer-btns">
+        <button class="btn-icon" onclick="startTimer(${ex.time})" title="Start">▶</button>
+        <button class="btn-icon" onclick="stopTimer()" title="Pause">⏸</button>
+        <button class="btn-icon" onclick="resetTimer(${ex.time})" title="Reset">↺</button>
+      </div>
+    </div>
+
+    <div class="ex-instructions">
+      ${ex.steps.map((s, i) => `
+        <div class="ex-step">
+          <div class="ex-step-n">${i+1}</div>
+          <p>${s}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="nav-btns">
+      ${idx > 0 ? `<button class="btn-prev" onclick="showExercise(${idx-1})">← Previous</button>` : ''}
+      ${idx < exercises.length - 1
+        ? `<button class="btn-next" onclick="completeAndNext(${idx})">Complete & Next →</button>`
+        : `<button class="btn-next" onclick="finishRoutine()">🎉 Finish Routine</button>`
+      }
+    </div>
+  `;
+
+  // Cycle step dots
+  let dotIdx = 0;
+  const dots = panel.querySelectorAll('.step-dot');
+  setInterval(() => {
+    dots.forEach(d => d.classList.remove('active'));
+    dotIdx = (dotIdx + 1) % Math.max(dots.length, 1);
+    if (dots[dotIdx]) dots[dotIdx].classList.add('active');
+  }, 2200);
+
+  // Execute all pending canvas draw functions (scripts don't run in innerHTML)
+  panel.querySelectorAll('canvas[id^="fig_"]').forEach(cv => {
+    const fn = window['drawFig_' + cv.id];
+    if (fn) requestAnimationFrame(fn);
+  });
+
+  timerTotal = ex.time;
+  timerLeft = ex.time;
+}
+
+function completeAndNext(idx) {
+  exercises[idx].done = true;
+  showExercise(idx + 1);
+}
+
+function finishRoutine() {
+  const panel = document.getElementById('exercise-main-panel');
+  const char = selectedChar || CHAR_LIST[0];
+  const fig = buildCharFigure(char, 'default');
+  panel.innerHTML = `
+    <div style="text-align:center;padding:2rem 1rem">
+      <div style="display:flex;justify-content:center;margin-bottom:1.5rem">
+        ${fig}
+      </div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--text);margin-bottom:.75rem">Routine Complete! 🎉</h2>
+      <p style="color:var(--text2);margin-bottom:2rem">${char.name} is proud of you! Great work on completing your recovery session.</p>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn-next" onclick="goTo('chat')">💬 Talk to AI Coach</button>
+        <button class="btn-prev" onclick="restartRoutine()">↺ Restart Routine</button>
+      </div>
+    </div>
+  `;
+  panel.querySelectorAll('canvas[id^="fig_"]').forEach(cv => {
+    const fn = window['drawFig_' + cv.id];
+    if (fn) requestAnimationFrame(fn);
+  });
+}
+
+function restartRoutine() {
+  exercises.forEach(e => e.done = false);
+  showExercise(0);
+}
+
+function changeDifficulty(level) {
+  // Adjust timer lengths based on difficulty
+  const mult = {beginner: 0.7, intermediate: 1, advanced: 1.4};
+  exercises.forEach(ex => {
+    const base = EXERCISE_DETAILS[ex.name]?.time || 40;
+    ex.time = Math.round(base * (mult[level] || 1));
+  });
+  showExercise(currentExercise);
+}
+
+// =========================================================
+// TIMER
+// =========================================================
+function startTimer(duration) {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerLeft = timerLeft > 0 ? timerLeft : duration;
+  timerTotal = duration;
+  document.getElementById('timer-label').textContent = 'Timer running…';
+  const char = document.getElementById('demo-char');
+  if (char) char.classList.add('moving');
+
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    const pct = Math.round(((timerTotal - timerLeft) / timerTotal) * 100);
+    const el = document.getElementById('timer-display');
+    const circle = document.getElementById('timer-circle');
+    const label = document.getElementById('timer-label');
+    if (el) el.textContent = timerLeft + 's';
+    if (circle) circle.style.setProperty('--progress', pct + '%');
+    if (timerLeft <= 0) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      if (label) label.textContent = '✅ Done!';
+      if (el) el.textContent = '0s';
+      if (char) char.classList.remove('moving');
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  const label = document.getElementById('timer-label');
+  if (label) label.textContent = 'Paused — press ▶ to resume';
+}
+
+function resetTimer(duration) {
+  stopTimer();
+  timerLeft = duration;
+  timerTotal = duration;
+  const el = document.getElementById('timer-display');
+  const circle = document.getElementById('timer-circle');
+  const label = document.getElementById('timer-label');
+  if (el) el.textContent = duration + 's';
+  if (circle) circle.style.setProperty('--progress', '0%');
+  if (label) label.textContent = 'Press ▶ to start';
+}
+
+// =========================================================
+// CHAT
+// =========================================================
+function buildChatContext() {
+  const panel = document.getElementById('chat-context-info');
+  const char = selectedChar || CHAR_LIST[0];
+  const region = selectedRegion || 'lumbar';
+  const rName = document.getElementById('region-' + region)?.getAttribute('data-name') || 'Lower Back';
+
+  panel.innerHTML = `
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem">
+      <span style="font-size:2.5rem">${char.emoji}</span>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--text)">Coach: ${char.name}</div>
+        <div style="font-size:12px;color:var(--text3)">${char.tag}</div>
+      </div>
+    </div>
+    <div class="injury-card">
+      <div class="injury-name">Pain Region</div>
+      <div class="injury-desc">${rName}</div>
+    </div>
+    <div class="injury-card">
+      <div class="injury-name">Current Routine</div>
+      <div class="injury-desc">${exercises.length ? exercises.map((e,i)=>`${i+1}. ${e.name}`).join(', ') : 'Not yet generated'}</div>
+    </div>
+    <div class="injury-card">
+      <div class="injury-name">Progress</div>
+      <div class="injury-desc">${exercises.filter(e=>e.done).length} / ${exercises.length} exercises complete</div>
+    </div>
+    <hr class="divider">
+    <p style="font-size:12px;color:var(--text3)">Your AI coach has full context of your session and can answer questions about form, pain, modifications, and recovery.</p>
+  `;
+}
+
+function buildSystemPrompt() {
+  const char = selectedChar || CHAR_LIST[0];
+  const region = selectedRegion || 'lumbar';
+  const regionData = REGION_INJURIES[region];
+  const injuries = regionData ? regionData.injuries.map(i=>i.name).join(', ') : 'lower back pain';
+  const exList = exercises.length ? exercises.map(e=>e.name).join(', ') : 'general back exercises';
+  const done = exercises.filter(e=>e.done).length;
+  return `You are an AI physiotherapy assistant and back pain recovery coach named CURA, personified as ${char.name} (${char.emoji}). You are helping someone recover from back pain in the region: ${region}.
+
+Their possible conditions include: ${injuries}.
+Their exercise routine today: ${exList}.
+Exercises completed so far: ${done} of ${exercises.length}.
+
+Your role:
+- Provide encouraging, evidence-based advice on back pain recovery
+- Answer questions about exercise form, modifications, when to rest, red flags
+- Speak in the style and personality of ${char.name} but remain medically responsible
+- Always remind the user to consult a doctor/physio for serious symptoms
+- Keep responses concise (3-5 sentences max unless detail is specifically needed)
+- Never diagnose specific conditions — only discuss general guidance
+- Be warm, motivating, and supportive`;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('chat-send').disabled = true;
+
+  appendMsg('user', msg);
+  chatHistory.push({role:'user', content: msg});
+
+  // typing indicator
+  const typingEl = document.createElement('div');
+  typingEl.className = 'msg ai';
+  typingEl.innerHTML = `<div class="msg-avatar ai-avatar">🤖</div><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  document.getElementById('chat-messages').appendChild(typingEl);
+  scrollChat();
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: buildSystemPrompt(),
+        messages: chatHistory.slice(-10),
+      })
+    });
+    const data = await resp.json();
+    const reply = data.content?.map(c=>c.text||'').join('') || 'I apologise, I had trouble responding. Please try again.';
+    chatHistory.push({role:'assistant', content: reply});
+    typingEl.remove();
+    appendMsg('ai', reply);
+  } catch(e) {
+    typingEl.remove();
+    appendMsg('ai', 'Connection issue. Please check your network and try again.');
+  }
+
+  document.getElementById('chat-send').disabled = false;
+  scrollChat();
+}
+
+function appendMsg(role, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const char = selectedChar || CHAR_LIST[0];
+  const avatar = role === 'ai' ? '🤖' : '👤';
+  div.innerHTML = `
+    <div class="msg-avatar ${role === 'ai' ? 'ai-avatar' : 'user-avatar'}">${avatar}</div>
+    <div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>
+  `;
+  document.getElementById('chat-messages').appendChild(div);
+  scrollChat();
+}
+
+function scrollChat() {
+  const msgs = document.getElementById('chat-messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function chatKeyDown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function quickAsk(q) {
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+// =========================================================
+// FORM CHECK — AI MOVEMENT ANALYSIS
+// =========================================================
+async function openFormCheck(exerciseIdx) {
+  const ex = exercises[exerciseIdx];
+  const char = selectedChar || CHAR_LIST[0];
+  fcCurrentExercise = ex;
+  fcRepCount = 0;
+  fcAnalysing = false;
+  document.getElementById('fc-rep-count').textContent = '0';
+  document.getElementById('fc-title').textContent = `📷 Form Check — ${ex.name}`;
+  document.getElementById('fc-subtitle').textContent = 'Camera permission required';
+  const fig = buildCharFigure(char, ex.name);
+  document.getElementById('fc-char-demo').innerHTML = fig;
+  document.getElementById('fc-char-demo').querySelectorAll('canvas[id^="fig_"]').forEach(cv => {
+    const fn = window['drawFig_' + cv.id];
+    if (fn) requestAnimationFrame(fn);
+  });
+  document.getElementById('fc-feedback-scroll').innerHTML = `<div class="fc-feedback-card info"><strong style="color:var(--text)">Ready to analyse</strong><br>Press <em>Analyse Now</em> or enable Auto once your camera is live.</div>`;
+  document.getElementById('form-check-overlay').classList.add('active');
+  await requestCameraPermission();
+}
+
+async function requestCameraPermission() {
+  const video    = document.getElementById('fc-video');
+  const camOff   = document.getElementById('fc-cam-off');
+  const scanLine = document.getElementById('fc-scan-line');
+
+  // Check if already have permission via Permissions API (where supported)
+  let existingState = 'prompt';
+  try {
+    const perm = await navigator.permissions.query({ name: 'camera' });
+    existingState = perm.state; // 'granted' | 'prompt' | 'denied'
+  } catch (_) { /* not supported — fall through to getUserMedia */ }
+
+  if (existingState === 'denied') {
+    showCamDenied();
+    return;
+  }
+
+  if (existingState === 'granted') {
+    // Already granted — start straight away
+    await startCamera();
+    return;
+  }
+
+  // State is 'prompt' — show our own consent screen first
+  camOff.style.display = 'flex';
+  camOff.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem;text-align:center;max-width:320px">
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(124,110,245,.15);border:2px solid rgba(124,110,245,.4);display:flex;align-items:center;justify-content:center;font-size:2rem">📷</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text)">Camera Access</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6">
+        CURA needs your camera to watch your movement and give you real-time form corrections.<br><br>
+        <span style="color:var(--text3);font-size:12px">🔒 Your video is <strong style="color:var(--teal2)">never stored or uploaded</strong> — frames are analysed instantly and discarded. Only form feedback leaves your device.</span>
+      </p>
+      <button id="cam-allow-btn" onclick="grantCamera()" style="background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;padding:.7rem 2rem;border-radius:12px;cursor:pointer;width:100%;transition:all .2s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+        Allow Camera Access
+      </button>
+      <button onclick="closeFormCheck()" style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;font-family:var(--font-body)">No thanks, close</button>
+    </div>`;
+  video.style.display = 'none';
+  scanLine.style.display = 'none';
+  setFcStatus('watching', '⏳ Awaiting permission…');
+}
+
+async function grantCamera() {
+  const btn = document.getElementById('cam-allow-btn');
+  if (btn) { btn.textContent = 'Requesting…'; btn.disabled = true; }
+  await startCamera();
+}
+
+async function startCamera() {
+  const video    = document.getElementById('fc-video');
+  const camOff   = document.getElementById('fc-cam-off');
+  const scanLine = document.getElementById('fc-scan-line');
+
+  try {
+    fcStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    video.srcObject = fcStream;
+    video.style.display = 'block';
+    camOff.style.display = 'none';
+    scanLine.style.display = 'block';
+    setFcStatus('watching', '👁 Watching…');
+    addFeedbackCard('good', '✅ Camera connected', 'Your camera is live. Position your full body in frame and press Analyse Now.');
+    // Enable the analyse buttons
+    document.getElementById('fc-snap-btn').disabled = false;
+    document.getElementById('fc-analyse-btn').disabled = false;
+  } catch (err) {
+    showCamDenied(err);
+  }
+}
+
+function showCamDenied(err) {
+  const video    = document.getElementById('fc-video');
+  const camOff   = document.getElementById('fc-cam-off');
+  const scanLine = document.getElementById('fc-scan-line');
+  video.style.display = 'none';
+  scanLine.style.display = 'none';
+
+  const isDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+  const isHardware = err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError');
+
+  camOff.style.display = 'flex';
+  camOff.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.85rem;padding:1.5rem;text-align:center;max-width:300px">
+      <div style="font-size:2.5rem">${isHardware ? '🎦' : '🚫'}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--coral)">${isHardware ? 'No camera found' : 'Camera access blocked'}</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.6">${
+        isHardware
+          ? 'No camera hardware was detected on this device.'
+          : isDenied
+            ? 'You blocked camera access. To enable it, click the 🔒 or 📷 icon in your browser\'s address bar and allow camera, then press the button below.'
+            : 'Something went wrong accessing your camera. Please check that no other app is using it.'
+      }</p>
+      ${!isHardware ? `<button onclick="grantCamera()" style="background:rgba(124,110,245,.18);border:1px solid rgba(124,110,245,.4);color:var(--accent3);font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;padding:.6rem 1.5rem;border-radius:10px;cursor:pointer;transition:all .15s" onmouseover="this.style.background='rgba(124,110,245,.3)'" onmouseout="this.style.background='rgba(124,110,245,.18)'">Try Again</button>` : ''}
+      <button onclick="closeFormCheck()" style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;font-family:var(--font-body)">Close Form Check</button>
+    </div>`;
+  setFcStatus('fix', isHardware ? '🎦 No camera' : '🚫 Access blocked');
+  addFeedbackCard('fix', isHardware ? '🎦 No camera detected' : '🚫 Camera blocked',
+    isHardware ? 'No camera hardware found on this device.' : 'Click the camera/lock icon in your browser address bar to allow access, then press Try Again.');
+}
+
+function closeFormCheck() {
+  document.getElementById('form-check-overlay').classList.remove('active');
+  stopAutoAnalysis();
+  if (fcStream) { fcStream.getTracks().forEach(t => t.stop()); fcStream = null; }
+  document.getElementById('fc-video').srcObject = null;
+}
+
+function setFcStatus(type, text) {
+  const el = document.getElementById('fc-status');
+  el.className = 'fc-status-badge';
+  el.classList.add({ watching:'fc-status-watching', analysing:'fc-status-analysing', good:'fc-status-good', fix:'fc-status-fix' }[type] || 'fc-status-watching');
+  el.textContent = text;
+}
+
+function captureFrame() {
+  const video = document.getElementById('fc-video');
+  if (!video.srcObject || video.readyState < 2) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0);
+  return canvas.toDataURL('image/jpeg', 0.75).split(',')[1];
+}
+
+async function analyseFrame() {
+  if (fcAnalysing || !fcCurrentExercise) return;
+  const imageData = captureFrame();
+  if (!imageData) { addFeedbackCard('fix', '⚠ No camera feed', 'Make sure your camera is active.'); return; }
+
+  fcAnalysing = true;
+  setFcStatus('analysing', '⚡ Analysing…');
+  document.getElementById('fc-snap-btn').disabled = true;
+  document.getElementById('fc-analyse-btn').disabled = true;
+
+  const ex = fcCurrentExercise;
+  const char = selectedChar || CHAR_LIST[0];
+  const steps = ex.steps.join(' | ');
+
+  const prompt = `You are a physiotherapy AI coach named CURA, in the persona of ${char.name}. The user is attempting: "${ex.name}". Correct form: ${steps}
+
+Analyse the image. Respond ONLY with valid JSON, no markdown fences:
+{"score":<0-100>,"verdict":"<good|needs_work>","rep_approved":<true/false>,"title":"<5-8 word summary>","corrections":["<correction1>","<correction2>"],"positives":["<positive1>"],"tip":"<motivational tip as ${char.name}, max 15 words>"}
+
+If no person visible, score=0, corrections=["Cannot see you clearly — make sure your full body is in frame"].`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 600,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageData } },
+          { type: 'text', text: prompt }
+        ]}]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content?.map(c => c.text || '').join('') || '';
+    let result;
+    try { result = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
+    catch { addFeedbackCard('info', '⚠ Parse error', raw.slice(0,200)); finishAnalysis(); return; }
+    renderFeedback(result);
+  } catch (e) {
+    addFeedbackCard('fix', '⚠ Network error', 'Check your connection and try again.');
+    setFcStatus('watching', '👁 Watching…');
+    finishAnalysis();
+  }
+}
+
+function renderFeedback(result) {
+  const score = Math.max(0, Math.min(100, result.score || 0));
+  const isGood = result.verdict === 'good' || score >= 72;
+  const col = score >= 72 ? '#4ade80' : score >= 45 ? '#fbbf24' : '#f87171';
+
+  if (result.rep_approved) {
+    fcRepCount++;
+    document.getElementById('fc-rep-count').textContent = fcRepCount;
+    setFcStatus('good', `✅ Rep ${fcRepCount} approved!`);
+  } else {
+    setFcStatus('fix', '🔧 Keep improving…');
+  }
+
+  const corrections = (result.corrections||[]).map(c=>`<li style="margin:.2rem 0">• ${c}</li>`).join('');
+  const positives = (result.positives||[]).map(p=>`<li style="margin:.2rem 0">✓ ${p}</li>`).join('');
+
+  addFeedbackCard(isGood ? 'good' : 'fix', `
+    <div class="fc-score" style="color:${col}">${score}/100 — ${result.title||''}</div>
+    <div class="fc-score-bar-wrap"><div class="fc-score-bar"><div class="fc-score-fill" style="width:${score}%;background:${col}"></div></div></div>
+    ${positives?`<ul style="color:var(--green);font-size:12px;margin:.5rem 0;padding-left:.25rem;list-style:none">${positives}</ul>`:''}
+    ${corrections?`<ul style="font-size:12px;margin:.3rem 0;padding-left:.25rem;list-style:none">${corrections}</ul>`:''}
+    ${result.tip?`<div style="font-size:12px;color:var(--text3);margin-top:.4rem;font-style:italic">"${result.tip}"</div>`:''}
+  `, null, true);
+  finishAnalysis();
+}
+
+function addFeedbackCard(type, title, body, rawHtml=false) {
+  const scroll = document.getElementById('fc-feedback-scroll');
+  const div = document.createElement('div');
+  div.className = `fc-feedback-card ${type}`;
+  div.innerHTML = rawHtml ? title : `<strong>${title}</strong>${body?'<br>'+body:''}`;
+  scroll.appendChild(div);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+function finishAnalysis() {
+  fcAnalysing = false;
+  document.getElementById('fc-snap-btn').disabled = false;
+  document.getElementById('fc-analyse-btn').disabled = false;
+  if (!fcAutoOn) setFcStatus('watching', '👁 Watching…');
+}
+
+function toggleAutoAnalysis() {
+  const btn = document.getElementById('fc-auto-btn');
+  if (fcAutoOn) {
+    stopAutoAnalysis();
+    btn.textContent = '⏱ Auto: Off'; btn.classList.remove('on');
+    setFcStatus('watching', '👁 Watching…');
+  } else {
+    fcAutoOn = true;
+    btn.textContent = '⏱ Auto: On'; btn.classList.add('on');
+    addFeedbackCard('info', '⏱ Auto-analysis on', 'Analysing your form every 8 seconds. Get into position!');
+    setTimeout(()=>{ if(!fcAnalysing && fcAutoOn) analyseFrame(); }, 3000);
+    fcAutoInterval = setInterval(()=>{ if(!fcAnalysing) analyseFrame(); }, 8000);
+  }
+}
+
+function stopAutoAnalysis() {
+  fcAutoOn = false;
+  clearInterval(fcAutoInterval);
+  fcAutoInterval = null;
+  const btn = document.getElementById('fc-auto-btn');
+  if (btn) { btn.textContent = '⏱ Auto: Off'; btn.classList.remove('on'); }
+}
+
+// =========================================================
+// INLINE CAMERA (within exercise panel)
+// =========================================================
+let inlineStreams = {};
+
+async function startInlineCamera(idx) {
+  const offEl     = document.getElementById(`inline-cam-off-${idx}`);
+  const videoEl   = document.getElementById(`inline-video-${idx}`);
+  const scoreEl   = document.getElementById(`inline-score-${idx}`);
+  const expandEl  = document.getElementById(`inline-expand-${idx}`);
+  const analyseEl = document.getElementById(`inline-analyse-${idx}`);
+
+  // Check existing permission state
+  let state = 'prompt';
+  try { const p = await navigator.permissions.query({ name:'camera' }); state = p.state; } catch(_) {}
+
+  if (state === 'denied') {
+    offEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1rem;text-align:center">
+        <div style="font-size:1.8rem">🚫</div>
+        <div style="font-size:12px;color:var(--coral);font-weight:600">Camera blocked</div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.5">Click the 🔒 in your browser address bar to allow camera access, then try again.</div>
+        <button onclick="startInlineCamera(${idx})" style="background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.3);color:var(--accent3);font-size:11px;padding:4px 12px;border-radius:7px;cursor:pointer;font-family:var(--font-body)">Try Again</button>
+      </div>`;
+    return;
+  }
+
+  if (state === 'prompt') {
+    // Show consent card inline
+    offEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1rem;text-align:center">
+        <div style="width:44px;height:44px;border-radius:50%;background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.35);display:flex;align-items:center;justify-content:center;font-size:1.4rem">📷</div>
+        <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--text)">Enable Camera</div>
+        <p style="font-size:11px;color:var(--text2);line-height:1.5">CURA will watch your form in real time.<br><span style="color:var(--text3)">🔒 Video is never stored or sent.</span></p>
+        <button id="inline-grant-${idx}" onclick="grantInlineCamera(${idx})" style="background:linear-gradient(135deg,var(--accent),#5b52c7);border:none;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;padding:.55rem 1.25rem;border-radius:9px;cursor:pointer;width:100%">Allow Camera</button>
+        <button onclick="openFormCheck(${idx})" style="background:none;border:none;color:var(--accent3);font-size:11px;cursor:pointer;font-family:var(--font-body)">Or open full-screen →</button>
+      </div>`;
+    return;
+  }
+
+  // Already granted — start immediately
+  await doStartInlineCamera(idx);
+}
+
+async function grantInlineCamera(idx) {
+  const btn = document.getElementById(`inline-grant-${idx}`);
+  if (btn) { btn.textContent = 'Requesting…'; btn.disabled = true; }
+  await doStartInlineCamera(idx);
+}
+
+async function doStartInlineCamera(idx) {
+  const offEl     = document.getElementById(`inline-cam-off-${idx}`);
+  const videoEl   = document.getElementById(`inline-video-${idx}`);
+  const scoreEl   = document.getElementById(`inline-score-${idx}`);
+  const expandEl  = document.getElementById(`inline-expand-${idx}`);
+  const analyseEl = document.getElementById(`inline-analyse-${idx}`);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    inlineStreams[idx] = stream;
+    videoEl.srcObject = stream;
+    videoEl.style.display = 'block';
+    offEl.style.display = 'none';
+    scoreEl.style.display = 'block';
+    scoreEl.textContent = '● Live';
+    expandEl.style.display = 'block';
+    analyseEl.style.display = 'block';
+  } catch (err) {
+    const denied = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError';
+    offEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1rem;text-align:center">
+        <div style="font-size:1.8rem">${denied ? '🚫' : '⚠️'}</div>
+        <div style="font-size:12px;color:var(--coral);font-weight:600">${denied ? 'Camera blocked' : 'Camera unavailable'}</div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.5">${denied ? 'Allow camera in your browser settings, then try again.' : 'Check no other app is using the camera.'}</div>
+        <button onclick="doStartInlineCamera(${idx})" style="background:rgba(124,110,245,.15);border:1px solid rgba(124,110,245,.3);color:var(--accent3);font-size:11px;padding:4px 12px;border-radius:7px;cursor:pointer;font-family:var(--font-body)">Try Again</button>
+      </div>`;
+  }
+}
+
+async function analyseInline(idx) {
+  const ex = exercises[idx];
+  if (!ex) return;
+  const videoEl = document.getElementById(`inline-video-${idx}`);
+  const feedbackEl = document.getElementById(`inline-feedback-${idx}`);
+  const scoreEl = document.getElementById(`inline-score-${idx}`);
+  const analyseEl = document.getElementById(`inline-analyse-${idx}`);
+  if (!videoEl || !videoEl.srcObject) return;
+
+  analyseEl.disabled = true;
+  analyseEl.textContent = '⏳ Analysing…';
+  scoreEl.textContent = '⚡ Checking…';
+  feedbackEl.style.display = 'none';
+
+  // Capture frame
+  const canvas = document.createElement('canvas');
+  canvas.width = videoEl.videoWidth || 640;
+  canvas.height = videoEl.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(canvas.width, 0); ctx.scale(-1, 1);
+  ctx.drawImage(videoEl, 0, 0);
+  const imageData = canvas.toDataURL('image/jpeg', 0.75).split(',')[1];
+
+  const char = selectedChar || CHAR_LIST[0];
+  const steps = ex.steps.join(' | ');
+  const prompt = `You are a physiotherapy AI coach CURA as ${char.name}. User is doing: "${ex.name}". Correct form: ${steps}
+Respond ONLY with valid JSON, no markdown:
+{"score":<0-100>,"verdict":"<good|needs_work>","title":"<5 word summary>","top_correction":"<single most important fix, 1 sentence>","praise":"<1 thing they're doing right, 1 sentence>"}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 300,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageData } },
+          { type: 'text', text: prompt }
+        ]}]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content?.map(c=>c.text||'').join('') || '';
+    let result;
+    try { result = JSON.parse(raw.replace(/```json|```/g,'').trim()); } catch { result = null; }
+
+    if (result) {
+      const score = Math.max(0, Math.min(100, result.score || 0));
+      const isGood = score >= 72;
+      const col = isGood ? '#4ade80' : score >= 45 ? '#fbbf24' : '#f87171';
+      scoreEl.textContent = `${score}/100`;
+      scoreEl.style.color = col;
+      scoreEl.style.borderColor = col + '55';
+      feedbackEl.style.display = 'block';
+      feedbackEl.style.background = isGood ? 'rgba(74,222,128,.08)' : 'rgba(251,191,36,.08)';
+      feedbackEl.style.border = `1px solid ${isGood ? 'rgba(74,222,128,.3)' : 'rgba(251,191,36,.3)'}`;
+      feedbackEl.innerHTML = `
+        <div style="font-weight:600;color:${col};margin-bottom:.3rem">${score}/100 — ${result.title||''}</div>
+        ${result.praise ? `<div style="color:var(--green);font-size:12px">✓ ${result.praise}</div>` : ''}
+        ${result.top_correction ? `<div style="color:var(--amber);font-size:12px;margin-top:.2rem">• ${result.top_correction}</div>` : ''}
+        <button onclick="openFormCheck(${idx})" style="margin-top:.5rem;background:none;border:none;color:var(--accent3);font-size:11px;cursor:pointer;padding:0;font-family:var(--font-body)">→ Full analysis in Form Check</button>
+      `;
+    } else {
+      feedbackEl.style.display = 'block';
+      feedbackEl.style.background = 'var(--bg3)';
+      feedbackEl.style.border = '1px solid var(--border)';
+      feedbackEl.innerHTML = `<span style="color:var(--text3);font-size:12px">Could not read response. Try again.</span>`;
+      scoreEl.textContent = '● Live';
+    }
+  } catch(e) {
+    scoreEl.textContent = '⚠ Error';
+    feedbackEl.style.display = 'block';
+    feedbackEl.style.background = 'var(--bg3)';
+    feedbackEl.style.border = '1px solid var(--border)';
+    feedbackEl.innerHTML = `<span style="color:var(--coral);font-size:12px">Network error. Check connection.</span>`;
+  }
+  analyseEl.disabled = false;
+  analyseEl.textContent = '🔍 Check My Form';
+}
+
+// =========================================================
+// FULL-BODY CHARACTER FIGURE BUILDER
+// =========================================================
+const CHAR_COLORS = {
+  ironman: {
+    suit:'#c0392b', body:'#8b1a1a', accent:'#f39c12', skin:'#e8c49a',
+    hair:'#1a1a1a',
+    // Red & gold armour — gold faceplate, arc reactor blue glow, gold arms
+    extras: `
+      // Gold helmet faceplate
+      g.fillStyle='#f39c12';
+      g.beginPath(); g.ellipse(cx,cy+ry*0.05,rx*0.7,ry*0.55,0,0,Math.PI*2); g.fill();
+      // Arc reactor glow
+      g.fillStyle='#00bfff'; g.beginPath(); g.arc(cx,cy+ry*0.05,rx*0.22,0,Math.PI*2); g.fill();
+      g.fillStyle='#ffffff88'; g.beginPath(); g.arc(cx,cy+ry*0.05,rx*0.12,0,Math.PI*2); g.fill();
+      // Eye slits
+      g.fillStyle='#00bfff';
+      g.beginPath(); g.ellipse(cx-rx*0.28,cy-ry*0.1,rx*0.18,ry*0.1,0,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.28,cy-ry*0.1,rx*0.18,ry*0.1,0,0,Math.PI*2); g.fill();
+    `,
+    armColor:'#f39c12', // gold arms
+    helmeted: true
+  },
+  yoda: {
+    suit:'#5d6b4a', body:'#3d4a2e', accent:'#8fbc4a', skin:'#7caa52',
+    hair:'#c8b89a',
+    extras: `
+      // Large pointed ears
+      g.fillStyle='#7caa52';
+      g.beginPath(); g.moveTo(cx-rx*0.85,cy-ry*0.1); g.lineTo(cx-rx*1.5,cy-ry*1.0); g.lineTo(cx-rx*0.5,cy+ry*0.2); g.fill();
+      g.beginPath(); g.moveTo(cx+rx*0.85,cy-ry*0.1); g.lineTo(cx+rx*1.5,cy-ry*1.0); g.lineTo(cx+rx*0.5,cy+ry*0.2); g.fill();
+      // Ear shadows
+      g.fillStyle='#5d8a3a';
+      g.beginPath(); g.moveTo(cx-rx*0.85,cy-ry*0.1); g.lineTo(cx-rx*1.35,cy-ry*0.85); g.lineTo(cx-rx*0.6,cy+ry*0.1); g.fill();
+      // Wrinkles / old face marks
+      g.strokeStyle='#5d8a3a66'; g.lineWidth=1.5;
+      g.beginPath(); g.moveTo(cx-rx*0.5,cy+ry*0.1); g.quadraticCurveTo(cx,cy+ry*0.2,cx+rx*0.5,cy+ry*0.1); g.stroke();
+      g.beginPath(); g.moveTo(cx-rx*0.4,cy-ry*0.0); g.quadraticCurveTo(cx,cy+ry*0.08,cx+rx*0.4,cy-ry*0.0); g.stroke();
+    `,
+    helmeted: false,
+    short: true // Yoda is short — scale figure
+  },
+  wonderwoman: {
+    suit:'#c0392b', body:'#7b1010', accent:'#f1c40f', skin:'#e8c49a',
+    hair:'#1a0a00',
+    extras: `
+      // Golden tiara
+      g.fillStyle='#f1c40f';
+      g.beginPath(); g.moveTo(cx-rx*0.7,cy-ry*0.88); g.lineTo(cx,cy-ry*1.18); g.lineTo(cx+rx*0.7,cy-ry*0.88); g.lineTo(cx+rx*0.6,cy-ry*0.82); g.lineTo(cx,cy-ry*1.06); g.lineTo(cx-rx*0.6,cy-ry*0.82); g.closePath(); g.fill();
+      // Red star on tiara
+      g.fillStyle='#e74c3c'; g.beginPath(); g.arc(cx,cy-ry*1.0,rx*0.1,0,Math.PI*2); g.fill();
+      // Bold red lips
+      g.fillStyle='#e74c3c';
+      g.beginPath(); g.ellipse(cx,cy+ry*0.42,rx*0.32,ry*0.12,0,0,Math.PI*2); g.fill();
+      // Blue eyes
+      g.fillStyle='#2980b9';
+      g.beginPath(); g.ellipse(cx-rx*0.32,cy-ry*0.1,rx*0.12,ry*0.11,0,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.32,cy-ry*0.1,rx*0.12,ry*0.11,0,0,Math.PI*2); g.fill();
+    `,
+    helmeted: false
+  },
+  thor: {
+    suit:'#2c3e7a', body:'#1a2458', accent:'#e8c840', skin:'#e8c49a',
+    hair:'#d4a843',
+    extras: `
+      // Flowing blonde hair beyond head
+      g.fillStyle='#d4a843';
+      g.beginPath(); g.moveTo(cx+rx*0.85,cy-ry*0.3); g.quadraticCurveTo(cx+rx*1.4,cy+ry*0.8,cx+rx*0.7,cy+ry*1.3); g.quadraticCurveTo(cx+rx*0.9,cy+ry*0.6,cx+rx*0.8,cy-ry*0.2); g.fill();
+      // Winged silver helmet
+      g.fillStyle='#b0c4de';
+      g.beginPath(); g.ellipse(cx,cy-ry*0.3,rx*0.95,ry*0.65,0,Math.PI,0); g.fill();
+      // Wing left
+      g.fillStyle='#c0c0c0';
+      g.beginPath(); g.moveTo(cx-rx*0.9,cy-ry*0.4); g.lineTo(cx-rx*1.5,cy-ry*0.9); g.lineTo(cx-rx*1.3,cy-ry*0.15); g.fill();
+      // Wing right
+      g.beginPath(); g.moveTo(cx+rx*0.9,cy-ry*0.4); g.lineTo(cx+rx*1.5,cy-ry*0.9); g.lineTo(cx+rx*1.3,cy-ry*0.15); g.fill();
+      // Red cape drape (top)
+      g.fillStyle='#c0392b';
+      g.beginPath(); g.moveTo(cx-rx*0.9,cy+ry*0.6); g.quadraticCurveTo(cx-rx*1.2,cy+ry*1.5,cx-rx*0.6,cy+ry*2.5); g.lineTo(cx-rx*0.3,cy+ry*2.2); g.quadraticCurveTo(cx-rx*0.8,cy+ry*1.2,cx-rx*0.5,cy+ry*0.55); g.fill();
+    `,
+    helmeted: true
+  },
+  captainamerica: {
+    suit:'#1a3a6b', body:'#0d2244', accent:'#e74c3c', skin:'#e8c49a',
+    hair:'#704a20',
+    extras: `
+      // Star on chest (white)
+      g.fillStyle='#ffffff';
+      const cx2=cx, cy2=cy+ry*0.05;
+      for(let i=0;i<5;i++){
+        const a0=Math.PI/2+i*Math.PI*2/5, a1=a0+Math.PI/5;
+        if(i===0)g.beginPath();
+        const r1=rx*0.35, r2=rx*0.16;
+        if(i===0)g.moveTo(cx2+Math.cos(a0)*r1,cy2-Math.sin(a0)*r1);
+        else g.lineTo(cx2+Math.cos(a0)*r1,cy2-Math.sin(a0)*r1);
+        g.lineTo(cx2+Math.cos(a1)*r2,cy2-Math.sin(a1)*r2);
+      }
+      g.closePath(); g.fill();
+      // Red & white horizontal stripes on torso
+      g.fillStyle='#e74c3c44';
+      g.beginPath(); g.roundRect(cx-rx*0.88,cy+ry*0.15,rx*1.76,ry*0.18,3); g.fill();
+      g.beginPath(); g.roundRect(cx-rx*0.88,cy+ry*0.45,rx*1.76,ry*0.18,3); g.fill();
+      // A on forehead
+      g.fillStyle='#ffffff'; g.font='bold '+Math.round(rx*0.55)+'px sans-serif'; g.textAlign='center';
+      g.fillText('A',cx,cy-ry*0.72);
+    `,
+    helmeted: true,
+    helmetColor:'#1a3a6b'
+  },
+  gandalf: {
+    suit:'#e8e8e0', body:'#c8c8b8', accent:'#f5f5f0', skin:'#e0c8a8',
+    hair:'#f0f0e8',
+    extras: `
+      // Long white beard
+      g.fillStyle='#f0f0e8';
+      g.beginPath(); g.moveTo(cx-rx*0.55,cy+ry*0.45); g.quadraticCurveTo(cx-rx*0.6,cy+ry*1.8,cx,cy+ry*2.6); g.quadraticCurveTo(cx+rx*0.6,cy+ry*1.8,cx+rx*0.55,cy+ry*0.45); g.fill();
+      // Beard shadow
+      g.fillStyle='#d0d0c0';
+      g.beginPath(); g.moveTo(cx-rx*0.2,cy+ry*0.5); g.quadraticCurveTo(cx-rx*0.1,cy+ry*1.8,cx,cy+ry*2.5); g.quadraticCurveTo(cx+rx*0.1,cy+ry*1.6,cx+rx*0.2,cy+ry*0.5); g.fill();
+      // Pointed hat
+      g.fillStyle='#555550';
+      g.beginPath(); g.moveTo(cx,cy-ry*2.8); g.lineTo(cx-rx*0.9,cy-ry*0.82); g.lineTo(cx+rx*0.9,cy-ry*0.82); g.closePath(); g.fill();
+      // Hat brim
+      g.fillStyle='#444440';
+      g.beginPath(); g.ellipse(cx,cy-ry*0.82,rx*1.1,ry*0.22,0,0,Math.PI*2); g.fill();
+      // Bushy eyebrows
+      g.strokeStyle='#d0d0c0'; g.lineWidth=ry*0.14;
+      g.beginPath(); g.moveTo(cx-rx*0.55,cy-ry*0.32); g.lineTo(cx-rx*0.1,cy-ry*0.42); g.stroke();
+      g.beginPath(); g.moveTo(cx+rx*0.55,cy-ry*0.32); g.lineTo(cx+rx*0.1,cy-ry*0.42); g.stroke();
+    `,
+    helmeted: false
+  },
+  blackpanther: {
+    suit:'#1a1a2e', body:'#0d0d1a', accent:'#9b59b6', skin:'#5a2d1a',
+    hair:'#0d0d0d',
+    extras: `
+      // Full face mask — black panther cowl
+      g.fillStyle='#0d0d1a';
+      g.beginPath(); g.ellipse(cx,cy,rx*0.96,ry*0.96,0,0,Math.PI*2); g.fill();
+      // Panther ear nubs
+      g.beginPath(); g.moveTo(cx-rx*0.55,cy-ry*0.9); g.lineTo(cx-rx*0.75,cy-ry*1.35); g.lineTo(cx-rx*0.28,cy-ry*0.88); g.fill();
+      g.beginPath(); g.moveTo(cx+rx*0.55,cy-ry*0.9); g.lineTo(cx+rx*0.75,cy-ry*1.35); g.lineTo(cx+rx*0.28,cy-ry*0.88); g.fill();
+      // Silver/purple claw marks on mask
+      g.strokeStyle='#9b59b6'; g.lineWidth=1.5;
+      g.beginPath(); g.moveTo(cx-rx*0.3,cy-ry*0.2); g.lineTo(cx-rx*0.05,cy+ry*0.3); g.stroke();
+      g.beginPath(); g.moveTo(cx-rx*0.12,cy-ry*0.25); g.lineTo(cx+rx*0.1,cy+ry*0.3); g.stroke();
+      // Glowing purple eyes
+      g.fillStyle='#9b59b6';
+      g.beginPath(); g.ellipse(cx-rx*0.3,cy-ry*0.1,rx*0.18,ry*0.1,0,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.3,cy-ry*0.1,rx*0.18,ry*0.1,0,0,Math.PI*2); g.fill();
+      // Necklace / Vibranium weave lines on suit
+      g.strokeStyle='#9b59b622'; g.lineWidth=1;
+      for(let i=0;i<4;i++){
+        g.beginPath(); g.arc(cx,cy+ry*0.3,rx*(0.4+i*0.18),0,Math.PI*2); g.stroke();
+      }
+    `,
+    helmeted: true
+  },
+  hermione: {
+    suit:'#2c1654', body:'#1a0d38', accent:'#8b5e0a', skin:'#e8c49a',
+    hair:'#3d1f00',
+    extras: `
+      // Bushy brown hair — voluminous
+      g.fillStyle='#5c3010';
+      g.beginPath(); g.ellipse(cx,cy-ry*0.1,rx*1.25,ry*1.15,0,0,Math.PI*2); g.fill();
+      g.fillStyle='#3d1f00';
+      g.beginPath(); g.ellipse(cx,cy-ry*0.15,rx*1.1,ry*1.0,0,0,Math.PI*2); g.fill();
+      // Skin back on top
+      g.fillStyle='#e8c49a'; g.beginPath(); g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); g.fill();
+      // Hogwarts robes collar — black
+      g.fillStyle='#111';
+      g.beginPath(); g.moveTo(cx-rx*0.45,cy+ry*0.75); g.lineTo(cx,cy+ry*0.5); g.lineTo(cx+rx*0.45,cy+ry*0.75); g.fill();
+      // Gryffindor tie — red & gold stripes
+      g.fillStyle='#c0392b';
+      g.beginPath(); g.moveTo(cx-rx*0.1,cy+ry*0.5); g.lineTo(cx,cy+ry*1.3); g.lineTo(cx+rx*0.1,cy+ry*0.5); g.fill();
+      g.fillStyle='#f1c40f';
+      g.beginPath(); g.roundRect(cx-rx*0.08,cy+ry*0.7,rx*0.16,ry*0.14,2); g.fill();
+      g.beginPath(); g.roundRect(cx-rx*0.08,cy+ry*0.95,rx*0.16,ry*0.14,2); g.fill();
+      // Brown eyes
+      g.fillStyle='#5c3010';
+      g.beginPath(); g.ellipse(cx-rx*0.3,cy-ry*0.1,rx*0.12,ry*0.11,0,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.3,cy-ry*0.1,rx*0.12,ry*0.11,0,0,Math.PI*2); g.fill();
+    `,
+    helmeted: false
+  },
+  spiderman: {
+    suit:'#c0392b', body:'#8b1a1a', accent:'#2471a3', skin:'#e8c49a',
+    hair:'#1a0a00',
+    extras: `
+      // Full red mask with web pattern
+      g.fillStyle='#c0392b';
+      g.beginPath(); g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); g.fill();
+      // Web lines radiating
+      g.strokeStyle='#00000044'; g.lineWidth=1;
+      for(let a=0;a<Math.PI*2;a+=Math.PI/6){
+        g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+Math.cos(a)*rx*1.1,cy+Math.sin(a)*ry*1.1); g.stroke();
+      }
+      // Curved web lines (concentric)
+      for(let r2=rx*0.3;r2<=rx*1.0;r2+=rx*0.22){
+        g.beginPath(); g.arc(cx,cy,r2,0,Math.PI*2); g.stroke();
+      }
+      // Blue eye lenses (large oval eyes)
+      g.fillStyle='#85c1e9';
+      g.beginPath(); g.ellipse(cx-rx*0.32,cy-ry*0.1,rx*0.26,ry*0.2,-0.3,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.32,cy-ry*0.1,rx*0.26,ry*0.2,0.3,0,Math.PI*2); g.fill();
+      g.fillStyle='#aed6f1';
+      g.beginPath(); g.ellipse(cx-rx*0.3,cy-ry*0.15,rx*0.12,ry*0.1,-0.3,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.3,cy-ry*0.15,rx*0.12,ry*0.1,0.3,0,Math.PI*2); g.fill();
+    `,
+    helmeted: true
+  },
+  elsa: {
+    suit:'#5dade2', body:'#2e86c1', accent:'#d6eaf8', skin:'#f0e6d8',
+    hair:'#d6eaf8',
+    extras: `
+      // Platinum-silver braid/hair
+      g.fillStyle='#e8f4fd';
+      g.beginPath(); g.moveTo(cx+rx*0.7,cy-ry*0.1); g.quadraticCurveTo(cx+rx*1.1,cy+ry*0.8,cx+rx*0.85,cy+ry*2.0); g.quadraticCurveTo(cx+rx*0.6,cy+ry*1.5,cx+rx*0.6,cy); g.fill();
+      // Snowflake / ice crown
+      g.strokeStyle='#aed6f1'; g.lineWidth=2;
+      for(let a=0;a<Math.PI*2;a+=Math.PI/3){
+        g.beginPath(); g.moveTo(cx,cy-ry*1.1); g.lineTo(cx+Math.cos(a)*rx*0.4,cy-ry*1.1+Math.sin(a)*ry*0.4); g.stroke();
+      }
+      g.fillStyle='#aed6f1'; g.beginPath(); g.arc(cx,cy-ry*1.1,rx*0.12,0,Math.PI*2); g.fill();
+      // Ice-blue eyes
+      g.fillStyle='#2e86c1';
+      g.beginPath(); g.ellipse(cx-rx*0.3,cy-ry*0.1,rx*0.13,ry*0.12,0,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.3,cy-ry*0.1,rx*0.13,ry*0.12,0,0,Math.PI*2); g.fill();
+      // Sparkle accent near eye
+      g.fillStyle='#d6eaf8';
+      g.beginPath(); g.arc(cx+rx*0.55,cy-ry*0.3,rx*0.06,0,Math.PI*2); g.fill();
+    `,
+    helmeted: false
+  },
+  naruto: {
+    suit:'#e67e22', body:'#c0392b', accent:'#f39c12', skin:'#f5cba7',
+    hair:'#f4d03f',
+    extras: `
+      // Spiky bright yellow hair
+      g.fillStyle='#f4d03f';
+      const spikes=[[-0.8,-1.4],[-0.3,-1.6],[0.1,-1.7],[0.5,-1.5],[0.85,-1.2]];
+      spikes.forEach(([dx,dy])=>{
+        g.beginPath();
+        g.moveTo(cx+rx*0.6,cy-ry*0.85);
+        g.quadraticCurveTo(cx+rx*dx*0.7,cy+ry*dy,cx+rx*dx,cy+ry*dy);
+        g.quadraticCurveTo(cx+rx*dx*0.5,cy-ry*0.5,cx-rx*0.5,cy-ry*0.85);
+        g.fill();
+      });
+      // Forehead protector (Konoha leaf village)
+      g.fillStyle='#888888';
+      g.beginPath(); g.roundRect(cx-rx*0.8,cy-ry*0.9,rx*1.6,ry*0.28,4); g.fill();
+      g.fillStyle='#555555'; g.font='bold '+Math.round(rx*0.3)+'px sans-serif'; g.textAlign='center';
+      g.fillText('葉',cx,cy-ry*0.72);
+      // Whisker marks on cheeks (3 each side)
+      g.strokeStyle='#c0936044'; g.lineWidth=1.5;
+      [-1,0,1].forEach(i=>{
+        g.beginPath(); g.moveTo(cx-rx*0.32,cy+ry*i*0.14+ry*0.12); g.lineTo(cx-rx*0.75,cy+ry*i*0.16+ry*0.1); g.stroke();
+        g.beginPath(); g.moveTo(cx+rx*0.32,cy+ry*i*0.14+ry*0.12); g.lineTo(cx+rx*0.75,cy+ry*i*0.16+ry*0.1); g.stroke();
+      });
+      // Blue eyes
+      g.fillStyle='#2980b9';
+      g.beginPath(); g.ellipse(cx-rx*0.3,cy-ry*0.1,rx*0.13,ry*0.12,0,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(cx+rx*0.3,cy-ry*0.1,rx*0.13,ry*0.12,0,0,Math.PI*2); g.fill();
+    `,
+    helmeted: false
+  },
+};
+
+// Pose definitions: SVG path data for the limbs at different exercise positions
+const POSE_ANIM_MAP = {
+  'Cat-Cow Stretch':        'cat-cow',
+  'Pelvic Tilt':            'dead-bug',
+  'Bird Dog':               'bird-dog',
+  'Bridge Exercise':        'bridge',
+  'Glute Bridge':           'bridge',
+  'Knee-to-Chest Stretch':  'knee-chest',
+  'Dead Bug':               'dead-bug',
+  "Child's Pose":           'cat-cow',
+  'Chin Tucks':             'standing',
+  'Neck Side Stretch':      'side-bend',
+  'Piriformis Stretch':     'knee-chest',
+  'Hip Flexor Stretch':     'side-bend',
+  'Scapular Retraction':    'standing',
+  'Thoracic Extension':     'standing',
+  'Open Book Rotations':    'cat-cow',
+  'default':                'breathe',
+};
+
+function buildCharFigure(char, exerciseName) {
+  const col   = CHAR_COLORS[char.id] || {body:'#7c6ef5', suit:'#a78bfa', accent:'#fbbf24', skin:'#fcd5b0', hair:'#2d1b00', helmeted:false, extras:''};
+  const pose  = POSE_ANIM_MAP[exerciseName] || 'breathe';
+  const uid   = 'fig_' + Math.random().toString(36).slice(2,8);
+
+  // Canvas dimensions per pose
+  const dims  = {
+    standing:   [200, 360],
+    breathe:    [200, 360],
+    bridge:     [360, 210],
+    'cat-cow':  [360, 220],
+    'bird-dog': [400, 230],
+    'knee-chest':[340, 220],
+    'side-bend':[230, 380],
+    'dead-bug': [400, 220],
+  };
+  const [W, H] = dims[pose] || [200, 360];
+
+  // Animation CSS per pose
+  const anims = {
+    standing:   `@keyframes a_${uid}{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}} #${uid}{animation:a_${uid} 3s ease-in-out infinite}`,
+    breathe:    `@keyframes a_${uid}{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}} #${uid}{animation:a_${uid} 3s ease-in-out infinite}`,
+    bridge:     `@keyframes a_${uid}{0%,100%{transform:translateY(0)}40%,60%{transform:translateY(-14px)}} #${uid}{animation:a_${uid} 2.2s ease-in-out infinite}`,
+    'cat-cow':  `@keyframes a_${uid}{0%,100%{transform:rotate(0deg)}50%{transform:rotate(3deg) translateY(4px)}} #${uid}{animation:a_${uid} 2s ease-in-out infinite}`,
+    'bird-dog': `@keyframes a_${uid}{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-2deg)}} #${uid}{animation:a_${uid} 2.4s ease-in-out infinite}`,
+    'knee-chest':`@keyframes a_${uid}{0%,100%{transform:scale(1)}50%{transform:scale(1.02) translateY(-4px)}} #${uid}{animation:a_${uid} 2.5s ease-in-out infinite}`,
+    'side-bend':`@keyframes a_${uid}{0%,100%{transform:rotate(0deg)}50%{transform:rotate(5deg)}} #${uid}{animation:a_${uid} 2s ease-in-out infinite}`,
+    'dead-bug': `@keyframes a_${uid}{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}} #${uid}{animation:a_${uid} 2.2s ease-in-out infinite}`,
+  };
+  const css = anims[pose] || anims.standing;
+
+  // Register a named draw function on window (scripts in innerHTML don't execute)
+  const drawFnName = 'drawFig_' + uid;
+  window[drawFnName] = function() {
+    const cv = document.getElementById(uid);
+    if (!cv) { setTimeout(window[drawFnName], 30); return; }
+    const g = cv.getContext('2d');
+    if (!g) return;
+    if (!g.roundRect) g.roundRect = function(x,y,w,h,r){const R=Math.min(r,w/2,h/2);this.beginPath();this.moveTo(x+R,y);this.lineTo(x+w-R,y);this.quadraticCurveTo(x+w,y,x+w,y+R);this.lineTo(x+w,y+h-R);this.quadraticCurveTo(x+w,y+h,x+w-R,y+h);this.lineTo(x+R,y+h);this.quadraticCurveTo(x,y+h,x,y+h-R);this.lineTo(x,y+R);this.quadraticCurveTo(x,y,x+R,y);this.closePath();return this;};
+
+    const s=col.suit,b=col.body,a=col.accent,sk=col.skin;
+    const hair=col.hair||col.body;
+    const sd=shadeColor(s,-22),sl=shadeColor(s,20),bd=shadeColor(b,-22),skd=shadeColor(sk,-20);
+    const helmeted=!!col.helmeted;
+
+    function limb(x1,y1,x2,y2,w,c){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+    function jnt(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();}
+    function torso(x,y,w,h,c1,c2){const grd=g.createLinearGradient(x-w/2,y,x+w/2,y+h);grd.addColorStop(0,c2);grd.addColorStop(1,c1);g.fillStyle=grd;g.beginPath();g.roundRect(x-w/2,y,w,h,12);g.fill();}
+    function head(cx,cy,rx,ry,hlm){
+      g.fillStyle=sk;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.fill();
+      if(!hlm){
+        g.fillStyle=hair;g.beginPath();g.ellipse(cx,cy-ry*0.28,rx*0.96,ry*0.78,0,Math.PI,0);g.fill();
+        g.beginPath();g.ellipse(cx-rx*0.82,cy,rx*0.22,ry*0.55,0,0,Math.PI*2);g.fill();
+        g.beginPath();g.ellipse(cx+rx*0.82,cy,rx*0.22,ry*0.55,0,0,Math.PI*2);g.fill();
+      }
+      g.fillStyle='#fff';g.beginPath();g.ellipse(cx-rx*0.32,cy-ry*0.1,rx*0.17,ry*0.14,0,0,Math.PI*2);g.fill();
+      g.beginPath();g.ellipse(cx+rx*0.32,cy-ry*0.1,rx*0.17,ry*0.14,0,0,Math.PI*2);g.fill();
+      g.fillStyle='#1a0a00';g.beginPath();g.ellipse(cx-rx*0.3,cy-ry*0.1,rx*0.1,ry*0.11,0,0,Math.PI*2);g.fill();
+      g.beginPath();g.ellipse(cx+rx*0.3,cy-ry*0.1,rx*0.1,ry*0.11,0,0,Math.PI*2);g.fill();
+      g.fillStyle='#fff';g.beginPath();g.arc(cx-rx*0.27,cy-ry*0.15,rx*0.04,0,Math.PI*2);g.fill();
+      g.beginPath();g.arc(cx+rx*0.27,cy-ry*0.15,rx*0.04,0,Math.PI*2);g.fill();
+      g.strokeStyle=hlm?'#33333366':hair;g.lineWidth=ry*0.09;g.lineCap='round';
+      g.beginPath();g.moveTo(cx-rx*0.48,cy-ry*0.32);g.quadraticCurveTo(cx-rx*0.3,cy-ry*0.42,cx-rx*0.14,cy-ry*0.32);g.stroke();
+      g.beginPath();g.moveTo(cx+rx*0.14,cy-ry*0.32);g.quadraticCurveTo(cx+rx*0.3,cy-ry*0.42,cx+rx*0.48,cy-ry*0.32);g.stroke();
+      g.strokeStyle=skd;g.lineWidth=ry*0.07;
+      g.beginPath();g.moveTo(cx,cy-ry*0.06);g.lineTo(cx+rx*0.05,cy+ry*0.18);g.quadraticCurveTo(cx+rx*0.2,cy+ry*0.28,cx+rx*0.26,cy+ry*0.22);g.stroke();
+      g.beginPath();g.moveTo(cx-rx*0.25,cy+ry*0.38);g.quadraticCurveTo(cx,cy+ry*0.54,cx+rx*0.25,cy+ry*0.38);g.stroke();
+      g.fillStyle=skd;
+      g.beginPath();g.ellipse(cx-rx*0.92,cy+ry*0.05,rx*0.15,ry*0.24,0,0,Math.PI*2);g.fill();
+      g.beginPath();g.ellipse(cx+rx*0.92,cy+ry*0.05,rx*0.15,ry*0.24,0,0,Math.PI*2);g.fill();
+      if(col.extras){try{new Function('g','cx','cy','rx','ry','sk','skd','hair','a','sd','sl','s','b','bd',col.extras)(g,cx,cy,rx,ry,sk,skd,hair,a,sd,sl,s,b,bd);}catch(e){}}
+    }
+    function mat(x,y,w){g.fillStyle='#1e2238';g.beginPath();g.roundRect(x,y,w,10,4);g.fill();g.fillStyle='rgba(0,0,0,0.2)';g.beginPath();g.ellipse(x+w/2,y+14,w*0.45,6,0,0,Math.PI*2);g.fill();}
+    function shadow(cx,cy,rx){g.fillStyle='rgba(0,0,0,0.22)';g.beginPath();g.ellipse(cx,cy,rx,7,0,0,Math.PI*2);g.fill();}
+    function emblem(cx,cy,r){g.fillStyle=a;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();g.fillStyle=sd;g.beginPath();g.arc(cx,cy,r*0.55,0,Math.PI*2);g.fill();}
+
+    if(pose==='standing'||pose==='breathe'){
+      const armC=col.armColor||col.suit;
+      shadow(100,332,36);
+      limb(70,205,65,258,22,bd);jnt(65,260,12,bd);limb(65,270,62,308,17,bd);
+      g.fillStyle=bd;g.beginPath();g.roundRect(50,308,28,12,5);g.fill();
+      limb(130,205,135,258,22,bd);jnt(135,260,12,bd);limb(135,270,138,308,17,bd);
+      g.fillStyle=bd;g.beginPath();g.roundRect(122,308,28,12,5);g.fill();
+      torso(100,118,58,88,s,sl);
+      g.fillStyle=a+'55';g.beginPath();g.roundRect(72,190,56,12,4);g.fill();
+      emblem(100,158,10);
+      limb(72,125,48,172,20,armC);jnt(47,174,11,shadeColor(armC,-22));limb(47,182,44,210,15,shadeColor(armC,-22));jnt(44,215,12,sk);
+      limb(128,125,152,172,20,armC);jnt(153,174,11,shadeColor(armC,-22));limb(153,182,156,210,15,shadeColor(armC,-22));jnt(156,215,12,sk);
+      limb(100,118,100,102,14,sk);
+      head(100,78,26,28,helmeted);
+    } else if(pose==='bridge'){
+      mat(14,175,332);
+      limb(90,175,88,148,19,bd);jnt(88,146,12,bd);limb(88,140,104,108,22,bd);
+      limb(270,175,272,148,19,bd);jnt(272,146,12,bd);limb(272,140,256,108,22,bd);
+      const tg=g.createLinearGradient(120,60,240,120);tg.addColorStop(0,sl);tg.addColorStop(1,s);
+      g.fillStyle=tg;g.beginPath();g.moveTo(104,108);g.lineTo(180,68);g.lineTo(220,68);g.lineTo(256,108);g.lineTo(256,128);g.lineTo(104,128);g.closePath();g.fill();
+      emblem(180,90,9);
+      limb(108,122,60,165,15,sl);jnt(58,167,11,sd);limb(58,167,30,170,12,sd);jnt(28,170,10,sk);
+      limb(252,122,300,165,15,sl);jnt(302,167,11,sd);limb(302,167,330,170,12,sd);jnt(332,170,10,sk);
+      head(180,152,22,24,helmeted);
+    } else if(pose==='cat-cow'){
+      mat(10,185,340);
+      limb(90,185,90,158,17,bd);jnt(90,156,11,bd);limb(90,150,96,116,20,bd);
+      limb(220,185,220,158,17,bd);jnt(220,156,11,bd);limb(220,150,214,116,20,bd);
+      const tg=g.createLinearGradient(96,90,220,90);tg.addColorStop(0,sl);tg.addColorStop(1,s);
+      g.fillStyle=tg;g.beginPath();g.roundRect(96,100,124,28,12);g.fill();
+      g.strokeStyle=a+'44';g.lineWidth=4;g.beginPath();g.moveTo(96,100);g.quadraticCurveTo(158,80,220,100);g.stroke();
+      emblem(158,113,7);
+      limb(100,116,74,148,17,sl);jnt(72,150,10,sd);limb(72,150,68,185,13,sd);
+      g.fillStyle=sk;g.beginPath();g.roundRect(56,185,24,10,4);g.fill();
+      limb(214,116,246,148,17,sl);jnt(248,150,10,sd);limb(248,150,252,185,13,sd);
+      g.fillStyle=sk;g.beginPath();g.roundRect(240,185,24,10,4);g.fill();
+      limb(214,112,240,96,13,sk);
+      head(254,80,22,24,helmeted);
+    } else if(pose==='bird-dog'){
+      mat(10,188,380);
+      limb(110,188,110,160,17,bd);jnt(110,158,11,bd);limb(110,152,116,118,20,bd);
+      limb(200,188,202,165,14,sd);g.fillStyle=sk;g.beginPath();g.roundRect(188,188,26,10,4);g.fill();
+      limb(202,160,208,130,15,sd);
+      const tg=g.createLinearGradient(116,100,240,100);tg.addColorStop(0,sl);tg.addColorStop(1,s);
+      g.fillStyle=tg;g.beginPath();g.roundRect(116,106,128,26,11);g.fill();
+      emblem(180,118,7);
+      limb(120,118,88,104,22,bd);limb(88,104,52,96,19,bd);jnt(48,94,11,bd);limb(44,90,14,88,14,bd);
+      g.fillStyle=bd;g.beginPath();g.moveTo(14,88);g.lineTo(4,86);g.lineTo(6,94);g.lineTo(16,94);g.closePath();g.fill();
+      limb(240,114,276,102,18,sl);limb(276,102,316,94,15,sd);jnt(318,92,10,sk);
+      g.fillStyle=sk;g.beginPath();g.roundRect(316,88,20,10,4);g.fill();
+      limb(240,122,264,106,13,sk);
+      head(278,94,21,23,helmeted);
+    } else if(pose==='knee-chest'){
+      mat(14,172,312);
+      const tg=g.createLinearGradient(70,140,270,140);tg.addColorStop(0,sl);tg.addColorStop(1,s);
+      g.fillStyle=tg;g.beginPath();g.roundRect(70,148,200,26,12);g.fill();
+      emblem(170,161,8);
+      limb(90,158,80,124,21,bd);jnt(78,120,12,bd);limb(78,112,92,90,17,bd);
+      g.fillStyle=bd;g.beginPath();g.roundRect(82,82,22,12,5);g.fill();
+      limb(130,158,142,122,21,bd);jnt(144,118,12,bd);limb(144,110,130,88,17,bd);
+      g.fillStyle=bd;g.beginPath();g.roundRect(120,80,22,12,5);g.fill();
+      limb(80,162,72,134,15,sl);limb(72,134,88,100,13,sd);jnt(88,96,11,sk);
+      limb(250,162,256,134,15,sl);limb(256,134,140,96,13,sd);jnt(136,94,11,sk);
+      limb(72,158,58,144,12,sk);
+      head(46,152,20,22,helmeted);
+    } else if(pose==='side-bend'){
+      shadow(104,352,38);
+      limb(88,225,84,272,22,bd);jnt(84,274,12,bd);limb(84,280,82,318,17,bd);
+      g.fillStyle=bd;g.beginPath();g.roundRect(66,318,30,12,5);g.fill();
+      limb(118,225,122,272,22,bd);jnt(122,274,12,bd);limb(122,280,124,318,17,bd);
+      g.fillStyle=bd;g.beginPath();g.roundRect(110,318,30,12,5);g.fill();
+      const tg=g.createLinearGradient(80,120,130,228);tg.addColorStop(0,sl);tg.addColorStop(1,s);
+      g.fillStyle=tg;g.beginPath();g.moveTo(72,136);g.lineTo(78,224);g.lineTo(128,224);g.lineTo(132,136);g.quadraticCurveTo(110,118,100,118);g.quadraticCurveTo(88,118,72,136);g.fill();
+      g.fillStyle=a+'50';g.beginPath();g.roundRect(74,208,58,14,5);g.fill();
+      emblem(103,168,9);
+      limb(128,136,150,104,19,sl);jnt(152,102,10,sd);limb(152,96,162,52,15,sd);jnt(163,46,12,sk);
+      limb(76,140,54,186,19,sl);jnt(52,188,10,sd);limb(52,192,46,232,14,sd);jnt(45,236,12,sk);
+      limb(100,118,100,102,14,sk);
+      head(102,82,24,26,helmeted);
+    } else if(pose==='dead-bug'){
+      mat(10,176,380);
+      const tg=g.createLinearGradient(90,140,290,140);tg.addColorStop(0,sl);tg.addColorStop(1,s);
+      g.fillStyle=tg;g.beginPath();g.roundRect(90,148,200,28,12);g.fill();
+      emblem(190,162,8);
+      limb(100,154,68,116,17,sl);jnt(66,114,10,sd);limb(66,110,38,76,14,sd);jnt(34,72,11,sk);
+      limb(290,154,320,150,17,sl);jnt(322,150,10,sd);limb(322,148,354,146,13,sd);jnt(357,145,10,sk);
+      limb(100,160,96,120,21,bd);jnt(96,118,12,bd);limb(96,110,130,108,17,bd);
+      g.fillStyle=bd;g.beginPath();g.roundRect(128,102,20,11,4);g.fill();
+      limb(290,162,326,148,21,bd);limb(326,148,362,138,18,bd);jnt(364,136,11,bd);
+      limb(366,132,388,126,13,bd);
+      g.fillStyle=bd;g.beginPath();g.moveTo(388,126);g.lineTo(394,122);g.lineTo(392,130);g.lineTo(384,130);g.closePath();g.fill();
+      limb(92,158,78,148,12,sk);
+      head(66,152,20,22,helmeted);
+    }
+    // name label
+    g.fillStyle='rgba(124,110,245,0.18)';g.strokeStyle='rgba(124,110,245,0.35)';g.lineWidth=1;
+    g.font='bold 11px "DM Sans",sans-serif';
+    const lbl=char.name;
+    const tw=g.measureText(lbl).width;
+    const lx=(cv.width-tw)/2-8,ly=cv.height-18;
+    g.beginPath();g.roundRect(lx,ly,tw+16,16,8);g.fill();g.stroke();
+    g.fillStyle='#c4b5fd';g.fillText(lbl,lx+8,ly+12);
+  };
+
+  return `
+    <style>${css}</style>
+    <canvas id="${uid}" width="${W}" height="${H}" style="display:block;max-width:100%;height:auto"></canvas>`;
+}
+function shadeColor(hex, amt) {
+  try {
+    let c = hex.replace('#','');
+    if (c.length === 3) c = c.split('').map(x=>x+x).join('');
+    const num = parseInt(c,16);
+    const r = Math.min(255,Math.max(0,((num>>16)&0xff)+amt));
+    const gr= Math.min(255,Math.max(0,((num>>8)&0xff)+amt));
+    const b2= Math.min(255,Math.max(0,(num&0xff)+amt));
+    return '#'+[r,gr,b2].map(x=>x.toString(16).padStart(2,'0')).join('');
+  } catch { return hex; }
+}
+// =========================================================
+// INIT
+// =========================================================
+buildCharGrid();
+</script>
+</body>
 </html>
 ```
